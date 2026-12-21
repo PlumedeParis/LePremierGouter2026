@@ -4339,3 +4339,13 @@ html.reduce-motion .map-pulse {
     animation: none !important;
   }
 }
+
+/* Error message under the reservation form (e-mail could not be sent) */
+.reserve-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(217, 72, 67, 0.1);
+  color: var(--red-dark);
+  font-size: 14px;
+}

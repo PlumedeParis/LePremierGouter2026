@@ -509,3 +509,33 @@
 .adm-small {
   font-size: 12.5px;
 }
+
+/* ---------- E-mails with Web3Forms keys ---------- */
+.adm-emails {
+  max-width: 760px;
+}
+.adm-email--key,
+.adm-add-row--key {
+  grid-template-columns: 1fr 1fr auto;
+  max-width: 760px;
+}
+.adm-key-warn {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--red-dark);
+}
+.adm-notice a {
+  color: var(--blue);
+}
+.adm-notice code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 12.5px;
+}
+@media (max-width: 700px) {
+  .adm-email--key,
+  .adm-add-row--key {
+    grid-template-columns: 1fr;
+  }
+}

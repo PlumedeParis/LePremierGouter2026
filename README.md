@@ -32,13 +32,15 @@ or upload the folder to any static host (GitHub Pages, Netlify, OVH, etc.).
 ## Reservations
 
 Each reservation is:
-- e-mailed to the order addresses chosen in the admin panel, through the free service [FormSubmit](https://formsubmit.co)
-  (no account needed). The first address receives the e-mail and the others get a copy.
+- e-mailed to the order addresses chosen in the admin panel, through the free service [Web3Forms](https://web3forms.com)
+  (the same service as Printables.Paris; free for 250 e-mails a month per key).
 - still posted to the original Google Form too (see `FORM_ID` at the top of `js/main.js`).
 
-**One-time activation:** the very first reservation makes FormSubmit send an "Activate Form" e-mail to the
-**first** address. Click the button inside it once. Orders arrive normally after that. If you later change the first address,
-the new one needs activating the same way.
+**Each address needs its own Web3Forms key.** On web3forms.com, type the address under "Create your Access Key"
+and open the e-mail that arrives: it contains the key (looks like `4de633fe-65e2-4a3f-bd13-d02d50620c67`).
+Paste it next to the address in **Admin panel → E-mails des commandes**, then **Enregistrer**.
+An address without a valid key receives nothing (the panel shows a warning). If no e-mail can be sent,
+the customer sees an error and can try again.
 
 ## Admin panel
 

@@ -833,33 +833,51 @@
     ].join("\n");
   }
 
-  // E-mails the reservation to the order recipients (set in the admin panel), using FormSubmit (formsubmit.co, free).
-  // The first address receives the e-mail; the others get a copy.
+  // E-mails the reservation with Web3Forms (web3forms.com, free). Each recipient set in the admin panel
+  // has its own access key; one message is sent per key. Resolves to true if at least one e-mail went out.
+  var SEND_TEXT = {
+    fr: { sending: "Envoi en cours…", failed: "L’envoi a échoué. Vérifiez votre connexion et réessayez." },
+    en: { sending: "Sending…", failed: "Sending failed. Please check your connection and try again." },
+    pl: { sending: "Wysyłanie…", failed: "Wysyłanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie." },
+  };
+
   function sendByEmail(d) {
-    var list = ((SITE_CONFIG.orders && SITE_CONFIG.orders.recipients) || []).filter(function (r) { return /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(r); });
-    if (!list.length) return;
+    var keys = ((SITE_CONFIG.orders && SITE_CONFIG.orders.recipients) || [])
+      .map(function (r) { return r && typeof r === "object" ? String(r.key || "").trim() : ""; })
+      .filter(function (k) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k); });
+    if (!keys.length) return Promise.resolve(null); // no e-mail configured
     var clip = function (v, n) { return String(v == null ? "" : v).trim().slice(0, n || 200); };
-    var body = {
-      _subject: "Nouvelle réservation" + (clip(d.name) ? " — " + clip(d.name) : "") + " · Le Premier Goûter",
-      _template: "table",
-      _captcha: "false",
-      _honey: ($('input[name="website"]', overlayEl) || {}).value || "",
-      "Ce que je veux": clip(d.order, 1000) || "—",
-      "Envie": clip(d.want) || "—",
-      "Personnes": clip(d.guests) || "—",
-      "Quand": clip(d.when) || "—",
-      "Prénom": clip(d.name) || "—",
-      "E-mail": clip(d.email) || "—",
-      "Langue": clip(d.lang, 8),
-      "Page": location.href,
-    };
-    if (/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(clip(d.email))) body._replyto = clip(d.email);
-    if (list.length > 1) body._cc = list.slice(1).join(",");
-    fetch("https://formsubmit.co/ajax/" + encodeURIComponent(list[0]), {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(body),
-    }).catch(function () {});
+    var message = [
+      "Ce que je veux : " + (clip(d.order, 1000) || "—"),
+      "Envie : " + (clip(d.want) || "—"),
+      "Personnes : " + (clip(d.guests) || "—"),
+      "Quand : " + (clip(d.when) || "—"),
+      "Prénom : " + (clip(d.name) || "—"),
+      "E-mail : " + (clip(d.email) || "—"),
+      "Langue : " + clip(d.lang, 8),
+      "",
+      "Envoyé depuis " + location.href,
+    ].join("\n");
+    var email = clip(d.email);
+    var honey = ($('input[name="website"]', overlayEl) || {}).value || "";
+    return Promise.all(keys.map(function (key) {
+      return fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: key,
+          subject: "Nouvelle réservation" + (clip(d.name) ? " — " + clip(d.name) : "") + " · Le Premier Goûter",
+          from_name: "Le Premier Goûter (site)",
+          name: clip(d.name) || "Client",
+          email: /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email) ? email : undefined,
+          message: message,
+          botcheck: honey,
+        }),
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) { return !!(res && res.success); })
+        .catch(function () { return false; });
+    })).then(function (results) { return results.some(Boolean); });
   }
 
   // Posts the reservation to the Google Form through a hidden iframe
@@ -913,10 +931,24 @@
         email: reserve.email,
         lang: state.lang,
       };
+      var btn = $(".reserve-submit", overlayEl);
+      var label = btn.innerHTML;
+      var texts = SEND_TEXT[state.lang] || SEND_TEXT.fr;
+      var oldError = $(".reserve-error", overlayEl);
+      if (oldError) oldError.remove();
+      btn.disabled = true;
+      btn.innerHTML = "<span>" + esc(texts.sending) + "</span>";
       sendToGoogleForm(order);
-      sendByEmail(order);
-      reserve.sent = true;
-      rerenderReserveMain();
+      sendByEmail(order).then(function (ok) {
+        if (ok === false) {
+          btn.disabled = false;
+          btn.innerHTML = label;
+          btn.insertAdjacentHTML("beforebegin", '<p class="reserve-error" role="alert">' + esc(texts.failed) + "</p>");
+          return;
+        }
+        reserve.sent = true;
+        rerenderReserveMain();
+      });
     });
     overlayEl.addEventListener("click", function (e) {
       var b;

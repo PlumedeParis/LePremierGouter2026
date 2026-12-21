@@ -18,7 +18,17 @@
   })();
   var CONFIG_PATH = "site-config.json";
   var KDF_ITERATIONS = 600000;
-  var ORIGINAL_RECIPIENTS = ["ayfouchet@gmail.com", "llorenz.oliver.fouchet@gmail.com"];
+  // Order e-mails go through Web3Forms (free): each address has its own access key, created on web3forms.com
+  var ORIGINAL_RECIPIENTS = [
+    { email: "llorenz.oliver.fouchet@gmail.com", key: "4de633fe-65e2-4a3f-bd13-d02d50620c67" },
+    { email: "ayfouchet@gmail.com", key: "" },
+  ];
+  function isKey(k) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(k || "").trim()); }
+  function normRecipients(list) {
+    return (list || []).map(function (r) {
+      return typeof r === "string" ? { email: r, key: "" } : { email: String(r.email || "").trim(), key: String(r.key || "").trim() };
+    });
+  }
   var I18N = window.LPG_I18N;
   var LANGS = ["fr", "en", "pl"];
   var LANG_LABEL = { fr: "FR", en: "EN", pl: "PL" };
@@ -559,15 +569,21 @@
   /* ---------- E-mails ---------- */
 
   function emailsHTML() {
-    return "<h2>E-mails des commandes</h2><p class=\"adm-intro\">Chaque réservation faite sur le site est envoyée par e-mail à ces adresses. " +
-      "La première adresse reçoit l’e-mail, les autres une copie. Cliquez sur <strong>Enregistrer</strong> après un changement.</p>" +
-      '<div class="adm-notice">ℹ️ Les e-mails passent par le service gratuit FormSubmit. La toute première commande envoie à la <strong>première adresse</strong> ' +
-      "un e-mail « Activate Form » : cliquez sur le bouton dedans une seule fois. Si vous changez la première adresse, il faudra l’activer de la même façon.</div>" +
+    return "<h2>E-mails des commandes</h2><p class=\"adm-intro\">Chaque réservation faite sur le site est envoyée par e-mail à ces adresses, " +
+      "grâce au service gratuit Web3Forms. Chaque adresse a besoin de sa propre <strong>clé Web3Forms</strong>. Cliquez sur <strong>Enregistrer</strong> après un changement.</p>" +
+      '<div class="adm-notice"><strong>Obtenir la clé d’une adresse (1 minute) :</strong> ouvrez <a href="https://web3forms.com" target="_blank" rel="noopener">web3forms.com</a>, ' +
+      "tapez l’adresse dans « Create your Access Key », validez, puis ouvrez l’e-mail reçu sur cette adresse : il contient la clé " +
+      "(du type <code>4de633fe-65e2-…</code>). Collez-la à côté de l’adresse.</div>" +
       (state.recipients.length ? "" : '<div class="adm-notice">⚠️ Aucune adresse : les commandes ne seront envoyées à personne.</div>') +
       '<div class="adm-emails">' + state.recipients.map(function (r, i) {
-        return '<div class="adm-email"><input type="email" value="' + esc(r) + '" data-email="' + i + '"><button type="button" class="adm-icon-btn is-danger" data-email-remove="' + i + '" title="Retirer">✕</button></div>';
+        var warn = '<p class="adm-key-warn"' + (isKey(r.key) ? " hidden" : "") + ">⚠️ Pas de clé valide : cette adresse ne reçoit rien pour l’instant.</p>";
+        return '<div class="adm-email-block"><div class="adm-email adm-email--key">' +
+          '<input type="email" value="' + esc(r.email) + '" data-email="' + i + '" aria-label="Adresse e-mail">' +
+          '<input type="text" value="' + esc(r.key) + '" data-key="' + i + '" placeholder="Clé Web3Forms" aria-label="Clé Web3Forms" spellcheck="false">' +
+          '<button type="button" class="adm-icon-btn is-danger" data-email-remove="' + i + '" title="Retirer">✕</button></div>' + warn + "</div>";
       }).join("") + "</div>" +
-      '<form class="adm-add-row" id="email-add"><input type="email" id="email-new" placeholder="nouvelle.adresse@exemple.fr"><button type="submit" class="adm-small-btn">+ Ajouter</button></form>' +
+      '<form class="adm-add-row adm-add-row--key" id="email-add"><input type="email" id="email-new" placeholder="nouvelle.adresse@exemple.fr">' +
+      '<input type="text" id="key-new" placeholder="Clé Web3Forms" spellcheck="false"><button type="submit" class="adm-small-btn">+ Ajouter</button></form>' +
       '<p class="adm-error" id="email-error" hidden></p>';
   }
 
@@ -625,7 +641,12 @@
       if (/^https:\/\/\S+$/.test(url)) { setImage(path, url); t.closest("[data-image]").querySelector("img").src = url; }
       return;
     }
-    if (t.hasAttribute("data-email")) { state.recipients[+t.getAttribute("data-email")] = t.value.trim(); refreshSaveButton(); }
+    if (t.hasAttribute("data-email")) { state.recipients[+t.getAttribute("data-email")].email = t.value.trim(); refreshSaveButton(); }
+    if (t.hasAttribute("data-key")) {
+      state.recipients[+t.getAttribute("data-key")].key = t.value.trim();
+      t.closest(".adm-email-block").querySelector(".adm-key-warn").hidden = isKey(t.value);
+      refreshSaveButton();
+    }
   });
 
   main.addEventListener("change", function (e) {
@@ -652,7 +673,6 @@
         })
         .catch(function (err) { setStatus("Échec de l’envoi : " + ghError(err), "error"); });
     }
-    if (t.hasAttribute("data-email")) render();
   });
 
   main.addEventListener("click", function (e) {
@@ -703,9 +723,11 @@
     e.preventDefault();
     if (e.target.id === "email-add") {
       var input = $("#email-new"), err = $("#email-error");
-      var v = input.value.trim();
+      var v = input.value.trim(), k = $("#key-new").value.trim();
       if (!isEmail(v)) { err.textContent = "Adresse e-mail invalide."; err.hidden = false; return; }
-      if (state.recipients.indexOf(v) === -1) state.recipients.push(v);
+      if (k && !isKey(k)) { err.textContent = "Cette clé Web3Forms n’a pas le bon format (ex. : 4de633fe-65e2-4a3f-bd13-d02d50620c67)."; err.hidden = false; return; }
+      var found = state.recipients.filter(function (r) { return r.email === v; })[0];
+      if (found) found.key = k || found.key; else state.recipients.push({ email: v, key: k });
       refreshSaveButton();
       render();
       $("#email-new").focus();
@@ -728,7 +750,7 @@
 
   function fileContent() {
     var out = clone(state.config);
-    out.orders = { recipients: state.recipients.filter(isEmail) };
+    out.orders = { recipients: state.recipients.filter(function (r) { return isEmail(r.email); }) };
     out.admin = state.admin;
     return JSON.stringify(out, null, 2) + "\n";
   }
@@ -753,8 +775,8 @@
   }
 
   $("#save-btn").addEventListener("click", function () {
-    var bad = state.recipients.filter(function (r) { return !isEmail(r); });
-    if (bad.length) { state.tab = "emails"; render(); setStatus("Adresse e-mail invalide : " + bad[0], "error"); return; }
+    var bad = state.recipients.filter(function (r) { return !isEmail(r.email) || (r.key && !isKey(r.key)); });
+    if (bad.length) { state.tab = "emails"; render(); setStatus("Adresse ou clé invalide : " + (bad[0].email || "(vide)"), "error"); return; }
     var missing = Object.keys(state.config.products || {}).some(function (k) {
       return state.config.products[k].some(function (p) { return !p.fr; });
     });
@@ -807,7 +829,7 @@
     return gh("GET", "/contents/" + CONFIG_PATH + "?t=" + Date.now()).then(function (file) {
       var cfg = JSON.parse(fromBase64(file.content || "e30="));
       state.sha = file.sha;
-      state.recipients = (cfg.orders && cfg.orders.recipients) || [];
+      state.recipients = normRecipients(cfg.orders && cfg.orders.recipients);
       state.admin = cfg.admin || state.admin;
       delete cfg.orders;
       delete cfg.admin;
@@ -900,7 +922,7 @@
     if (e.target.id !== "reset-site") return;
     if (!confirm("Remettre tout le site comme au début ? Toutes les modifications faites depuis le panneau seront annulées.")) return;
     state.config = {};
-    if ($("#reset-emails").checked) state.recipients = ORIGINAL_RECIPIENTS.slice();
+    if ($("#reset-emails").checked) state.recipients = clone(ORIGINAL_RECIPIENTS);
     save("Site réinitialisé ✓ — visible dans environ 1 minute.").then(function () { render(); });
   });
 

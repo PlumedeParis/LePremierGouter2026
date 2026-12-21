@@ -1,8 +1,14 @@
 {
   "orders": {
     "recipients": [
-      "ayfouchet@gmail.com",
-      "llorenz.oliver.fouchet@gmail.com"
+      {
+        "email": "llorenz.oliver.fouchet@gmail.com",
+        "key": "4de633fe-65e2-4a3f-bd13-d02d50620c67"
+      },
+      {
+        "email": "ayfouchet@gmail.com",
+        "key": ""
+      }
     ]
   },
   "admin": {
