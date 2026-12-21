@@ -2,13 +2,22 @@
  * Le Premier Goûter — admin panel (admin.html).
  *
  * Reads the default content from index.html and js/translations.js, lets you change it,
- * and saves only the changes to the Google Apps Script backend (apps-script/Code.gs).
- * The public site (js/main.js) downloads those changes every time a visitor opens it.
+ * and saves only the changes in site-config.json, directly in the GitHub repository (GitHub API).
+ * GitHub Pages republishes the site about a minute later; the public site (js/main.js)
+ * downloads site-config.json every time a visitor opens it.
  */
 (function () {
   "use strict";
 
-  var BACKEND = String(window.LPG_BACKEND_URL || "").trim();
+  // Repository that holds the site. Found from the address on GitHub Pages (user.github.io/repo).
+  var REPO = (function () {
+    var m = /^([\w-]+)\.github\.io$/i.exec(location.hostname);
+    var first = location.pathname.split("/").filter(Boolean)[0];
+    if (m && first && !/\.html$/.test(first)) return { owner: m[1], name: first };
+    return { owner: "plumedeparis", name: "lepremiergouter2026" };
+  })();
+  var CONFIG_PATH = "site-config.json";
+  var TOKEN_KEY = "lpg-admin-github-token";
   var I18N = window.LPG_I18N;
   var LANGS = ["fr", "en", "pl"];
   var LANG_LABEL = { fr: "FR", en: "EN", pl: "PL" };
@@ -47,6 +56,10 @@
 
   var state = {
     code: null,
+    token: null,
+    sha: null,
+    codeHash: null,
+    previews: {},
     config: {},
     recipients: [],
     snapshot: "",
@@ -72,8 +85,50 @@
   }
   function isEmpty(o) { return !o || Object.keys(o).length === 0; }
 
-  function api(body) {
-    return fetch(BACKEND, { method: "POST", body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  function sha256(text) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    });
+  }
+  function codeHash(code) { return sha256("lpg:" + code); }
+
+  function toBase64(text) {
+    var bytes = new TextEncoder().encode(text), bin = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function fromBase64(b64) {
+    var bin = atob(b64.replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  // GitHub API call with the token of this device
+  function gh(method, path, body, token) {
+    return fetch("https://api.github.com/repos/" + REPO.owner + "/" + REPO.name + path, {
+      method: method,
+      cache: "no-store",
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: "Bearer " + (token || state.token),
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json",
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) { var err = new Error(data.message || "HTTP " + r.status); err.status = r.status; throw err; }
+        return data;
+      });
+    });
+  }
+
+  function ghError(err) {
+    if (err instanceof TypeError) return "Impossible de joindre GitHub. Vérifiez votre connexion.";
+    if (err.status === 401) return "La clé GitHub n’est plus valide (expirée ou supprimée). Créez-en une nouvelle.";
+    if (err.status === 403 || err.status === 404) return "La clé GitHub n’a pas le droit de modifier ce dépôt (« Contents : Read and write »).";
+    if (err.status === 409 || err.status === 422) return "Le site a été modifié ailleurs entre-temps. Rechargez la page puis recommencez.";
+    return err.message || String(err);
   }
 
   function setStatus(text, kind) {
@@ -277,7 +332,7 @@
     refreshSaveButton();
   }
 
-  function currentSnapshot() { return JSON.stringify({ c: state.config, r: state.recipients }); }
+  function currentSnapshot() { return JSON.stringify({ c: state.config, r: state.recipients, h: state.codeHash }); }
   function isDirty() { return currentSnapshot() !== state.snapshot; }
 
   function refreshSaveButton() {
@@ -419,18 +474,19 @@
   /* ---------- Images ---------- */
 
   function imageValue(path) { return (state.config.images && state.config.images[path]) || path; }
+  function imagePreview(path) { var v = imageValue(path); return state.previews[v] || v; }
 
   function imagesHTML() {
     return "<h2>Images</h2><p class=\"adm-intro\">Remplacez une photo en envoyant un fichier (JPEG, PNG…) ou en collant l’adresse d’une image en ligne. " +
-      "Les photos envoyées sont rangées dans votre Google Drive. Cliquez ensuite sur <strong>Enregistrer</strong>.</p>" +
+      "Les photos envoyées sont rangées dans le dossier images/uploads du site. Cliquez ensuite sur <strong>Enregistrer</strong>.</p>" +
       '<div class="adm-images">' + IMAGES.map(function (img) {
         var val = imageValue(img.path);
         var changed = val !== img.path;
-        return '<div class="adm-image" data-image="' + esc(img.path) + '"><img src="' + esc(val) + '" alt=""><div><strong>' + esc(img.label) + "</strong>" +
+        return '<div class="adm-image" data-image="' + esc(img.path) + '"><img src="' + esc(imagePreview(img.path)) + '" alt=""><div><strong>' + esc(img.label) + "</strong>" +
           '<p class="adm-muted">' + esc(img.where) + "</p></div>" +
           '<div class="adm-image-actions"><span class="adm-small-btn adm-file">Envoyer une photo<input type="file" accept="image/*" data-upload></span>' +
           (changed ? '<button type="button" class="adm-small-btn is-danger" data-image-reset>Rétablir</button>' : "") + "</div>" +
-          '<input type="url" data-image-url placeholder="ou collez une adresse https://…" value="' + esc(changed ? val : "") + '"></div>';
+          '<input type="url" data-image-url placeholder="ou collez une adresse https://…" value="' + esc(changed && /^https:/.test(val) ? val : "") + '"></div>';
       }).join("") + "</div>";
   }
 
@@ -463,7 +519,9 @@
 
   function emailsHTML() {
     return "<h2>E-mails des commandes</h2><p class=\"adm-intro\">Chaque réservation faite sur le site est envoyée par e-mail à ces adresses. " +
-      "Ces adresses ne sont jamais visibles sur le site. Cliquez sur <strong>Enregistrer</strong> après un changement.</p>" +
+      "La première adresse reçoit l’e-mail, les autres une copie. Cliquez sur <strong>Enregistrer</strong> après un changement.</p>" +
+      '<div class="adm-notice">ℹ️ Les e-mails passent par le service gratuit FormSubmit. La toute première commande envoie à la <strong>première adresse</strong> ' +
+      "un e-mail « Activate Form » : cliquez sur le bouton dedans une seule fois. Si vous changez la première adresse, il faudra l’activer de la même façon.</div>" +
       (state.recipients.length ? "" : '<div class="adm-notice">⚠️ Aucune adresse : les commandes ne seront envoyées à personne.</div>') +
       '<div class="adm-emails">' + state.recipients.map(function (r, i) {
         return '<div class="adm-email"><input type="email" value="' + esc(r) + '" data-email="' + i + '"><button type="button" class="adm-icon-btn is-danger" data-email-remove="' + i + '" title="Retirer">✕</button></div>';
@@ -475,10 +533,14 @@
   /* ---------- Security ---------- */
 
   function securityHTML() {
-    return "<h2>Code admin</h2><p class=\"adm-intro\">Changez le code qui ouvre ce panneau. Le nouveau code est actif tout de suite (pas besoin d’enregistrer).</p>" +
+    return "<h2>Code admin</h2><p class=\"adm-intro\">Changez le code qui ouvre ce panneau. Le changement est enregistré tout de suite " +
+      "(avec les autres modifications en cours) et actif dans environ une minute.</p>" +
       '<form class="adm-security adm-card" id="code-form"><label class="adm-field"><span>Nouveau code</span><input type="password" id="code-new" inputmode="numeric" autocomplete="new-password"></label>' +
       '<label class="adm-field"><span>Confirmer le nouveau code</span><input type="password" id="code-confirm" inputmode="numeric" autocomplete="new-password"></label>' +
-      '<p class="adm-error" id="code-error" hidden></p><button type="submit" class="btn btn-primary btn-sm">Changer le code</button></form>';
+      '<p class="adm-error" id="code-error" hidden></p><button type="submit" class="btn btn-primary btn-sm">Changer le code</button></form>' +
+      '<section class="adm-card"><h3>Clé GitHub de cet appareil</h3><p class="adm-muted">Cet appareil garde la clé GitHub qui permet d’enregistrer. ' +
+      "Sur un appareil partagé, retirez-la après usage.</p>" +
+      '<button type="button" class="adm-small-btn is-danger" id="forget-token">Retirer la clé de cet appareil</button></section>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -532,15 +594,21 @@
       var box = t.closest("[data-image]");
       var path = box.getAttribute("data-image");
       setStatus("Envoi de la photo…");
+      var file = path.split("/").pop().replace(/\.\w+$/, "") + "-" + Date.now() + ".jpg";
+      var dest = "images/uploads/" + file;
+      var dataUrl;
       resizeImage(t.files[0])
-        .then(function (dataUrl) { return api({ action: "upload", code: state.code, name: path.split("/").pop(), dataUrl: dataUrl }); })
-        .then(function (res) {
-          if (!res.ok) throw new Error(errorText(res.error));
-          setImage(path, res.url);
+        .then(function (d) {
+          dataUrl = d;
+          return gh("PUT", "/contents/" + dest, { message: "Nouvelle photo : " + file, content: d.split(",")[1] });
+        })
+        .then(function () {
+          state.previews[dest] = dataUrl;
+          setImage(path, dest);
           render();
           setStatus("Photo envoyée — cliquez sur Enregistrer pour la mettre sur le site.", "ok");
         })
-        .catch(function (err) { setStatus("Échec de l’envoi : " + (err.message || err), "error"); });
+        .catch(function (err) { setStatus("Échec de l’envoi : " + ghError(err), "error"); });
     }
     if (t.hasAttribute("data-email")) render();
   });
@@ -605,15 +673,41 @@
       box.hidden = true;
       if (a.length < 4) { box.textContent = errorText("code_too_short"); box.hidden = false; return; }
       if (a !== b) { box.textContent = "Les deux codes ne sont pas identiques."; box.hidden = false; return; }
-      api({ action: "changeCode", code: state.code, newCode: a }).then(function (res) {
-        if (!res.ok) throw new Error(errorText(res.error));
+      codeHash(a).then(function (h) {
+        state.codeHash = h;
         state.code = a;
         try { sessionStorage.setItem(SESSION_KEY, a); } catch (er) {}
         e.target.reset();
-        setStatus("Nouveau code enregistré ✓", "ok");
-      }).catch(function (er) { box.textContent = er.message || String(er); box.hidden = false; });
+        return save("Nouveau code enregistré ✓");
+      });
     }
   });
+
+  function fileContent() {
+    var out = clone(state.config);
+    out.orders = { recipients: state.recipients.filter(isEmail) };
+    out.adminCodeHash = state.codeHash;
+    return JSON.stringify(out, null, 2) + "\n";
+  }
+
+  function save(okText) {
+    var btn = $("#save-btn");
+    btn.disabled = true;
+    setStatus("Enregistrement…");
+    return gh("PUT", "/contents/" + CONFIG_PATH, {
+      message: "Mise à jour du site depuis le panneau admin",
+      content: toBase64(fileContent()),
+      sha: state.sha || undefined,
+    })
+      .then(function (res) {
+        state.sha = res.content && res.content.sha;
+        state.snapshot = currentSnapshot();
+        try { localStorage.setItem(SITE_CACHE_KEY, JSON.stringify(JSON.parse(fileContent()))); } catch (e) {}
+        setStatus(okText || "Enregistré ✓ — visible sur le site dans environ 1 minute.", "ok");
+        if (state.tab === "emails") render();
+      })
+      .catch(function (err) { btn.disabled = !isDirty(); setStatus("Échec : " + ghError(err), "error"); });
+  }
 
   $("#save-btn").addEventListener("click", function () {
     var bad = state.recipients.filter(function (r) { return !isEmail(r); });
@@ -622,19 +716,7 @@
       return state.config.products[k].some(function (p) { return !p.fr; });
     });
     if (missing) { state.tab = "products"; render(); setStatus("Un produit n’a pas de nom en français.", "error"); return; }
-    var btn = $("#save-btn");
-    btn.disabled = true;
-    setStatus("Enregistrement…");
-    api({ action: "save", code: state.code, config: state.config, recipients: state.recipients })
-      .then(function (res) {
-        if (!res.ok) throw new Error(errorText(res.error));
-        state.recipients = res.recipients || state.recipients;
-        state.snapshot = currentSnapshot();
-        try { localStorage.setItem(SITE_CACHE_KEY, JSON.stringify(state.config)); } catch (e) {}
-        setStatus("Enregistré ✓ — le site est à jour.", "ok");
-        if (state.tab === "emails") render();
-      })
-      .catch(function (err) { btn.disabled = false; setStatus("Échec : " + (err.message || err), "error"); });
+    save();
   });
 
   $("#logout-btn").addEventListener("click", function () {
@@ -658,50 +740,117 @@
     el.hidden = !text;
   }
 
-  function login(code, silent) {
-    var btn = $("#login-btn");
-    btn.disabled = true;
-    showLoginError("");
-    return api({ action: "login", code: code })
-      .then(function (res) {
-        if (!res.ok) throw new Error(errorText(res.error));
-        state.code = code;
-        state.config = res.config && typeof res.config === "object" ? res.config : {};
-        state.recipients = Array.isArray(res.recipients) ? res.recipients : [];
-        state.snapshot = currentSnapshot();
-        try { sessionStorage.setItem(SESSION_KEY, code); } catch (e) {}
-        $("#login").hidden = true;
-        $("#app").hidden = false;
-        render();
-        setStatus("");
-      })
-      .catch(function (err) {
-        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
-        if (!silent) showLoginError(err instanceof TypeError ? "Impossible de joindre le serveur. Vérifiez votre connexion." : err.message);
-      })
-      .then(function () { btn.disabled = false; });
+  var wrongTries = 0;
+
+  // Step 1: check the code against the hash saved in site-config.json
+  function checkCode(code) {
+    return fetch(CONFIG_PATH + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (cfg) {
+        return codeHash(code).then(function (h) { return !!cfg.adminCodeHash && h === cfg.adminCodeHash; });
+      });
+  }
+
+  // Step 2: load the current settings from GitHub (with this device's key)
+  function openPanel() {
+    return gh("GET", "/contents/" + CONFIG_PATH + "?t=" + Date.now()).then(function (file) {
+      var cfg = JSON.parse(fromBase64(file.content || "e30="));
+      state.sha = file.sha;
+      state.recipients = (cfg.orders && cfg.orders.recipients) || [];
+      state.codeHash = cfg.adminCodeHash;
+      delete cfg.orders;
+      delete cfg.adminCodeHash;
+      state.config = cfg;
+      state.snapshot = currentSnapshot();
+      $("#login").hidden = true;
+      $("#token").hidden = true;
+      $("#app").hidden = false;
+      render();
+      setStatus("");
+    });
+  }
+
+  function afterCode() {
+    var token = null;
+    try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
+    if (!token) { $("#login").hidden = true; $("#token").hidden = false; $("#token-input").focus(); return Promise.resolve(); }
+    state.token = token;
+    return openPanel().catch(function (err) {
+      $("#login").hidden = true;
+      $("#token").hidden = false;
+      showTokenError(ghError(err));
+    });
   }
 
   $("#login-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!BACKEND || !D) return;
-    login($("#login-code").value.trim());
+    if (!D) return;
+    var code = $("#login-code").value.trim();
+    var btn = $("#login-btn");
+    btn.disabled = true;
+    showLoginError("");
+    setTimeout(function () {
+      checkCode(code).then(function (ok) {
+        btn.disabled = false;
+        if (!ok) {
+          wrongTries++;
+          showLoginError(wrongTries >= 5 ? "Code incorrect. Patientez un peu avant de réessayer." : "Code incorrect.");
+          if (wrongTries >= 5) { btn.disabled = true; setTimeout(function () { btn.disabled = false; }, 30000); }
+          return;
+        }
+        state.code = code;
+        try { sessionStorage.setItem(SESSION_KEY, code); } catch (er) {}
+        afterCode();
+      });
+    }, Math.min(3000, wrongTries * 400));
+  });
+
+  function showTokenError(text) {
+    var el = $("#token-error");
+    el.textContent = text;
+    el.hidden = !text;
+  }
+
+  $("#token-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var token = $("#token-input").value.trim();
+    var btn = $("#token-btn");
+    showTokenError("");
+    if (!token) return;
+    btn.disabled = true;
+    gh("GET", "", null, token)
+      .then(function (repo) {
+        if (!repo.permissions || !repo.permissions.push) {
+          var err = new Error("no push"); err.status = 403; throw err;
+        }
+        state.token = token;
+        try { localStorage.setItem(TOKEN_KEY, token); } catch (er) {}
+        return openPanel();
+      })
+      .catch(function (err) { showTokenError(ghError(err)); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  document.addEventListener("click", function (e) {
+    if (e.target.id !== "forget-token") return;
+    if (!confirm("Retirer la clé GitHub de cet appareil ? Il faudra la recoller pour enregistrer.")) return;
+    try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(SESSION_KEY); } catch (er) {}
+    state.snapshot = currentSnapshot();
+    location.reload();
   });
 
   function start() {
-    if (!BACKEND) {
-      showLoginError("Le panneau n’est pas encore relié à son serveur Google : collez l’adresse du script dans js/config.js (voir README.md).");
-      $("#login-btn").disabled = true;
-      return;
-    }
+    $("#repo-name").textContent = REPO.owner + "/" + REPO.name;
     fetch("index.html", { cache: "no-store" })
       .then(function (r) { return r.text(); })
       .then(function (html) {
         D = buildDefaults(html);
         var saved = null;
         try { saved = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
-        if (saved) login(saved, true);
-        else $("#login-code").focus();
+        if (saved) {
+          checkCode(saved).then(function (ok) { if (ok) { state.code = saved; afterCode(); } else $("#login-code").focus(); });
+        } else $("#login-code").focus();
       })
       .catch(function () { showLoginError("Impossible de lire index.html."); });
   }

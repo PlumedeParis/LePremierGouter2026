@@ -205,7 +205,8 @@
    *   images:   { "images/crepes.jpg": "https://..." }
    */
 
-  var BACKEND = String(window.LPG_BACKEND_URL || "").trim();
+  var CONFIG_FILE = "site-config.json";
+  var SITE_CONFIG = {};
   var CONFIG_CACHE_KEY = "lpg-site-config";
   var DEFAULTS = null;
   var IMAGES = {};
@@ -234,6 +235,7 @@
 
   function applyConfig(cfg) {
     cfg = cfg || {};
+    SITE_CONFIG = cfg;
     I18N.page = clone(DEFAULTS.page);
     I18N.ui = clone(DEFAULTS.ui);
     frText = clone(DEFAULTS.frText);
@@ -278,15 +280,15 @@
   }
 
   function loadConfig() {
-    if (!BACKEND) return;
-    fetch(BACKEND + (BACKEND.indexOf("?") === -1 ? "?" : "&") + "action=config", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (res) {
-        if (!res || !res.ok || typeof res.config !== "object") return;
-        var text = JSON.stringify(res.config);
+    // The time stamp makes sure we get the latest file, not an old cached copy
+    fetch(CONFIG_FILE + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (cfg) {
+        if (!cfg || typeof cfg !== "object") return;
+        var text = JSON.stringify(cfg);
         var before = null;
         try { before = localStorage.getItem(CONFIG_CACHE_KEY); localStorage.setItem(CONFIG_CACHE_KEY, text); } catch (e) {}
-        if (before !== text) applyConfig(res.config);
+        if (before !== text) applyConfig(cfg);
       })
       .catch(function () {});
   }
@@ -831,15 +833,33 @@
     ].join("\n");
   }
 
-  // Sends the reservation to the backend, which e-mails it to the order recipients
-  function sendToBackend(d) {
-    if (!BACKEND) return;
-    var order = {};
-    for (var k in d) order[k] = d[k];
-    order.page = location.href;
-    order.website = ($('input[name="website"]', overlayEl) || {}).value || "";
-    // text/plain body: no CORS preflight (Apps Script does not answer those)
-    fetch(BACKEND, { method: "POST", body: JSON.stringify({ action: "order", order: order }) }).catch(function () {});
+  // E-mails the reservation to the order recipients (set in the admin panel), using FormSubmit (formsubmit.co, free).
+  // The first address receives the e-mail; the others get a copy.
+  function sendByEmail(d) {
+    var list = ((SITE_CONFIG.orders && SITE_CONFIG.orders.recipients) || []).filter(function (r) { return /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(r); });
+    if (!list.length) return;
+    var clip = function (v, n) { return String(v == null ? "" : v).trim().slice(0, n || 200); };
+    var body = {
+      _subject: "Nouvelle réservation" + (clip(d.name) ? " — " + clip(d.name) : "") + " · Le Premier Goûter",
+      _template: "table",
+      _captcha: "false",
+      _honey: ($('input[name="website"]', overlayEl) || {}).value || "",
+      "Ce que je veux": clip(d.order, 1000) || "—",
+      "Envie": clip(d.want) || "—",
+      "Personnes": clip(d.guests) || "—",
+      "Quand": clip(d.when) || "—",
+      "Prénom": clip(d.name) || "—",
+      "E-mail": clip(d.email) || "—",
+      "Langue": clip(d.lang, 8),
+      "Page": location.href,
+    };
+    if (/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(clip(d.email))) body._replyto = clip(d.email);
+    if (list.length > 1) body._cc = list.slice(1).join(",");
+    fetch("https://formsubmit.co/ajax/" + encodeURIComponent(list[0]), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+    }).catch(function () {});
   }
 
   // Posts the reservation to the Google Form through a hidden iframe
@@ -894,7 +914,7 @@
         lang: state.lang,
       };
       sendToGoogleForm(order);
-      sendToBackend(order);
+      sendByEmail(order);
       reserve.sent = true;
       rerenderReserveMain();
     });

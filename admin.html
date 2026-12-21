@@ -27,6 +27,33 @@
       </form>
     </main>
 
+    <!-- GitHub key (once per device) -->
+    <main class="adm-login" id="token" hidden>
+      <form class="adm-login-card adm-token-card" id="token-form" autocomplete="off">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Une seule fois par appareil</p>
+        <h1>Clé GitHub</h1>
+        <p class="adm-muted">Pour enregistrer, le panneau modifie le site directement sur GitHub. Il a besoin d’une clé, créée une fois :</p>
+        <ol class="adm-steps">
+          <li>
+            Ouvrez
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>
+            (connecté au compte GitHub du site).
+          </li>
+          <li><strong>Token name</strong> : « Admin Le Premier Goûter ». <strong>Expiration</strong> : la plus longue possible.</li>
+          <li><strong>Repository access</strong> : <em>Only select repositories</em>, puis choisissez <strong id="repo-name">le dépôt du site</strong>.</li>
+          <li><strong>Permissions</strong> → <em>Repository permissions</em> → <strong>Contents</strong> : <em>Read and write</em>.</li>
+          <li>Cliquez <strong>Generate token</strong>, copiez la clé (elle commence par <code>github_pat_</code>) et collez-la ici.</li>
+        </ol>
+        <label class="adm-field">
+          <span>Clé GitHub</span>
+          <input id="token-input" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" />
+        </label>
+        <p class="adm-error" id="token-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary" id="token-btn">Continuer</button>
+        <p class="adm-muted adm-small">La clé reste uniquement sur cet appareil. Sans elle, personne ne peut modifier le site, même avec le code.</p>
+      </form>
+    </main>
+
     <!-- Panel -->
     <div class="adm-app" id="app" hidden>
       <header class="adm-top">
@@ -56,7 +83,6 @@
       </div>
     </div>
 
-    <script src="js/config.js"></script>
     <script src="js/translations.js"></script>
     <script src="js/admin.js"></script>
   </body>

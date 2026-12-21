@@ -472,3 +472,40 @@
   background: #fbf1df;
   font-size: 14px;
 }
+
+/* ---------- GitHub key screen ---------- */
+.adm-token-card {
+  max-width: 560px;
+  text-align: left;
+  justify-items: stretch;
+}
+.adm-token-card h1,
+.adm-token-card .eyebrow {
+  justify-self: start;
+}
+.adm-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted-strong);
+}
+.adm-steps a {
+  color: var(--blue);
+  word-break: break-all;
+}
+.adm-steps code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--cream-2);
+  font-size: 12.5px;
+}
+.adm-token-card input {
+  font-size: 15px;
+  letter-spacing: 0;
+  text-align: left;
+}
+.adm-small {
+  font-size: 12.5px;
+}
