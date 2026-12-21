@@ -473,69 +473,123 @@
   font-size: 14px;
 }
 
-/* ---------- GitHub key screen ---------- */
-.adm-token-card {
-  max-width: 560px;
-  text-align: left;
-  justify-items: stretch;
-}
-.adm-token-card h1,
-.adm-token-card .eyebrow {
-  justify-self: start;
-}
+/* ---------- Steps (save dialog) ---------- */
 .adm-steps {
   margin: 0;
   padding-left: 20px;
   display: grid;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--muted-strong);
-}
-.adm-steps a {
-  color: var(--blue);
-  word-break: break-all;
-}
-.adm-steps code {
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: var(--cream-2);
-  font-size: 12.5px;
-}
-.adm-token-card input {
+  gap: 10px;
   font-size: 15px;
-  letter-spacing: 0;
-  text-align: left;
+  color: var(--muted-strong);
 }
 .adm-small {
   font-size: 12.5px;
 }
 
-/* ---------- E-mails with Web3Forms keys ---------- */
+/* ---------- Save dialog ---------- */
+.adm-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(28, 37, 64, 0.45);
+}
+.adm-dialog-card {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 30px;
+  border-radius: 20px;
+  background: var(--cream, #fbf6ee);
+  box-shadow: 0 24px 60px rgba(28, 37, 64, 0.25);
+}
+.adm-dialog-card #save-dialog-body {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.adm-dialog-card h2 {
+  margin: 0;
+  padding-right: 30px;
+  font-family: var(--font-display, serif);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--navy);
+}
+.adm-dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.adm-dialog-close:hover {
+  background: rgba(28, 37, 64, 0.08);
+}
+.adm-dialog-card button.adm-link {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ---------- E-mails ---------- */
 .adm-emails {
-  max-width: 760px;
+  max-width: 640px;
 }
-.adm-email--key,
-.adm-add-row--key {
-  grid-template-columns: 1fr 1fr auto;
-  max-width: 760px;
-}
-.adm-key-warn {
-  margin: 4px 0 0;
+.adm-key {
+  margin: 4px 0 8px 4px;
   font-size: 12.5px;
-  color: var(--red-dark);
+  color: var(--muted);
+}
+.adm-key summary {
+  cursor: pointer;
+  width: max-content;
+}
+.adm-key input {
+  margin-top: 6px;
+  width: 100%;
+  max-width: 420px;
 }
 .adm-notice a {
   color: var(--blue);
 }
-.adm-notice code {
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: #fff;
-  font-size: 12.5px;
+.adm-test {
+  margin-top: 22px;
+  max-width: 640px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
 }
-@media (max-width: 700px) {
-  .adm-email--key,
-  .adm-add-row--key {
-    grid-template-columns: 1fr;
-  }
+.adm-test-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.adm-test-list li {
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+.adm-test-list .is-ok {
+  background: rgba(46, 140, 87, 0.12);
+}
+.adm-test-list .is-warn {
+  background: rgba(200, 155, 90, 0.2);
+}
+.adm-test-list .is-bad {
+  background: rgba(217, 72, 67, 0.1);
 }

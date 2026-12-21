@@ -270,7 +270,11 @@
 
     $$("img[data-default-src]").forEach(function (img) {
       var src = imageUrl(img.getAttribute("data-default-src"));
-      if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+      if (img.getAttribute("src") !== src) {
+        // If a new photo is not online yet (or is broken), show the original one
+        img.onerror = function () { img.onerror = null; img.setAttribute("src", img.getAttribute("data-default-src")); };
+        img.setAttribute("src", src);
+      }
     });
 
     translatePage(state.lang);
@@ -833,8 +837,8 @@
     ].join("\n");
   }
 
-  // E-mails the reservation with Web3Forms (web3forms.com, free). Each recipient set in the admin panel
-  // has its own access key; one message is sent per key. Resolves to true if at least one e-mail went out.
+  // E-mails the reservation to the addresses set in the admin panel (js/mail.js: FormSubmit, or Web3Forms
+  // for an address that has a key). Resolves to true if at least one e-mail went out, null if none is set.
   var SEND_TEXT = {
     fr: { sending: "Envoi en cours…", failed: "L’envoi a échoué. Vérifiez votre connexion et réessayez." },
     en: { sending: "Sending…", failed: "Sending failed. Please check your connection and try again." },
@@ -842,42 +846,29 @@
   };
 
   function sendByEmail(d) {
-    var keys = ((SITE_CONFIG.orders && SITE_CONFIG.orders.recipients) || [])
-      .map(function (r) { return r && typeof r === "object" ? String(r.key || "").trim() : ""; })
-      .filter(function (k) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k); });
-    if (!keys.length) return Promise.resolve(null); // no e-mail configured
+    var recipients = (SITE_CONFIG.orders && SITE_CONFIG.orders.recipients) || [];
+    if (!window.LPG_MAIL || !recipients.length) return Promise.resolve(null);
     var clip = function (v, n) { return String(v == null ? "" : v).trim().slice(0, n || 200); };
-    var message = [
-      "Ce que je veux : " + (clip(d.order, 1000) || "—"),
-      "Envie : " + (clip(d.want) || "—"),
-      "Personnes : " + (clip(d.guests) || "—"),
-      "Quand : " + (clip(d.when) || "—"),
-      "Prénom : " + (clip(d.name) || "—"),
-      "E-mail : " + (clip(d.email) || "—"),
-      "Langue : " + clip(d.lang, 8),
-      "",
-      "Envoyé depuis " + location.href,
-    ].join("\n");
-    var email = clip(d.email);
-    var honey = ($('input[name="website"]', overlayEl) || {}).value || "";
-    return Promise.all(keys.map(function (key) {
-      return fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: key,
-          subject: "Nouvelle réservation" + (clip(d.name) ? " — " + clip(d.name) : "") + " · Le Premier Goûter",
-          from_name: "Le Premier Goûter (site)",
-          name: clip(d.name) || "Client",
-          email: /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email) ? email : undefined,
-          message: message,
-          botcheck: honey,
-        }),
-      })
-        .then(function (r) { return r.json(); })
-        .then(function (res) { return !!(res && res.success); })
-        .catch(function () { return false; });
-    })).then(function (results) { return results.some(Boolean); });
+    var name = clip(d.name);
+    return window.LPG_MAIL.send(recipients, {
+      subject: "Nouvelle réservation" + (name ? " — " + name : "") + " · Le Premier Goûter",
+      name: name || "Client",
+      replyTo: clip(d.email),
+      honey: ($('input[name="website"]', overlayEl) || {}).value || "",
+      lines: [
+        ["Ce que je veux", clip(d.order, 1000) || "—"],
+        ["Envie", clip(d.want) || "—"],
+        ["Personnes", clip(d.guests) || "—"],
+        ["Quand", clip(d.when) || "—"],
+        ["Prénom", name || "—"],
+        ["E-mail", clip(d.email) || "—"],
+        ["Langue", clip(d.lang, 8)],
+        ["Envoyé depuis", location.href],
+      ],
+    }).then(function (results) {
+      // An address still waiting for its one-time activation click counts as sent for the customer
+      return results.length ? results.some(function (r) { return r.ok || r.activation; }) : null;
+    });
   }
 
   // Posts the reservation to the Google Form through a hidden iframe

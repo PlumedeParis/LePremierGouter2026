@@ -1,0 +1,59 @@
+# Publishes the site on GitHub Pages.
+# When the admin panel saves, it adds a file in updates/ (through the GitHub website, no key needed).
+# This workflow applies it to site-config.json (and images/uploads/), removes it, and publishes the site.
+# One-time setting: Settings → Pages → Source: "GitHub Actions".
+name: Publier le site
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Appliquer les modifications du panneau admin
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "Panneau admin"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            node .github/scripts/apply-updates.js
+            [ -z "$(git status --porcelain)" ] && break
+            git add -A
+            git commit -m "Mise à jour du site depuis le panneau admin"
+            git push origin "HEAD:$BRANCH" && break
+            # Someone saved again in the meantime: start over from the latest version
+            git fetch origin "$BRANCH" && git reset --hard FETCH_HEAD
+          done
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

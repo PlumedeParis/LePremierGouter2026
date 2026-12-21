@@ -1,6 +1,6 @@
 # Le Premier Goûter — site (plain HTML)
 
-**To change the website, read [ADMIN-GUIDE.md](ADMIN-GUIDE.md)** (6 simple steps).
+**To change the website, read [ADMIN-GUIDE.md](ADMIN-GUIDE.md)** (a few simple steps).
 
 The site from https://le-premier-gouter-ysyvqj.freebuff.site/, converted from its React build into
 plain HTML, CSS and JavaScript. You don't need a build step or a framework: open `index.html` in a browser,
@@ -15,7 +15,9 @@ or upload the folder to any static host (GitHub Pages, Netlify, OVH, etc.).
 | `js/main.js` | Interactions: language switch, search (⌘K or `/`), settings, reservation form, menu, photo lightbox, mobile menu, FAQ, scroll animations. |
 | `js/translations.js` | English and Polish texts for the page (`page`), and every pop-up text in FR/EN/PL (`ui`). |
 | `js/icons.js` | The icons (Lucide) the pop-ups use. |
-| `site-config.json` | Everything saved from the admin panel (changed texts, products, photos, order e-mails, admin code check and the locked GitHub key). |
+| `site-config.json` | Everything saved from the admin panel (changed texts, products, photos, order e-mails, admin code check). |
+| `js/mail.js` | Sends the order e-mails (FormSubmit, or Web3Forms for an address that has a key). |
+| `updates/`, `.github/` | Where the admin panel drops its saves, and the GitHub workflow that applies them and publishes the site. |
 | `admin.html`, `js/admin.js`, `css/admin.css` | The admin panel. |
 | `images/`, `fonts/`, `favicon.svg` | Photos, fonts (Cormorant Garamond and Manrope, Latin subsets) and icon. |
 
@@ -32,15 +34,14 @@ or upload the folder to any static host (GitHub Pages, Netlify, OVH, etc.).
 ## Reservations
 
 Each reservation is:
-- e-mailed to the order addresses chosen in the admin panel, through the free service [Web3Forms](https://web3forms.com)
-  (the same service as Printables.Paris; free for 250 e-mails a month per key).
+- e-mailed to every order address chosen in the admin panel (`js/mail.js`), for free and without any key, through
+  [FormSubmit](https://formsubmit.co). The first message to a new address is an "Activate Form" e-mail: click its button once.
+  An address can also get an optional [Web3Forms](https://web3forms.com) key (like Printables.Paris): then Web3Forms is used
+  first, with FormSubmit as a backup.
 - still posted to the original Google Form too (see `FORM_ID` at the top of `js/main.js`).
 
-**Each address needs its own Web3Forms key.** On web3forms.com, type the address under "Create your Access Key"
-and open the e-mail that arrives: it contains the key (looks like `4de633fe-65e2-4a3f-bd13-d02d50620c67`).
-Paste it next to the address in **Admin panel → E-mails des commandes**, then **Enregistrer**.
-An address without a valid key receives nothing (the panel shows a warning). If no e-mail can be sent,
-the customer sees an error and can try again.
+If no e-mail can be sent, the customer sees an error and can try again.
+In the panel, **E-mails des commandes → Envoyer un e-mail de test** checks each address and says what to do.
 
 ## Admin panel
 
@@ -48,25 +49,23 @@ Open `admin.html` (for example `https://plumedeparis.github.io/LePremierGouter20
 From there you can add or remove products, change any text (FR / EN / PL), replace photos,
 choose which addresses receive the orders, and change the admin code.
 
-**Enregistrer** (Save) writes the changes into `site-config.json` in this repository through the GitHub API.
-GitHub Pages republishes the site on its own, and the change is live in about 1 minute.
-
-**GitHub key (once, ever):** the first time, the panel asks for a GitHub "fine-grained personal access token".
-The screen shows the steps: only this repository, **Contents: Read and write**.
-The panel locks the key with the admin code (PBKDF2 + AES-GCM) and saves it in `site-config.json`.
-From then on, the code alone opens the panel and saves, on any device.
+**No key is needed.** **Enregistrer** opens the GitHub website with a small update file already filled in
+(`updates/<date>.txt`). You click **Commit changes** (you must be logged in to GitHub with write access).
+With new photos, the panel downloads the update file instead, and you drag it onto the GitHub upload page that it opens.
+The workflow `.github/workflows/publish.yml` then copies the update into `site-config.json` (photos into `images/uploads/`),
+deletes the update file and publishes the site. The change is live 1 to 2 minutes later.
 
 **Reset:** in the panel, go to *Réglages*, then *Réinitialiser le site*. Every text, product and photo goes back to the original.
 
-Security, honestly: the locked key is in a public file. Someone with a powerful computer can try every 6-digit code
-in minutes, and could then change the website. A longer code (10 or more characters, letters and numbers) makes that far harder.
-If it ever happens, delete the key on GitHub (Settings, Developer settings, Personal access tokens), make a new one, and reset the site.
-The order e-mail addresses in `site-config.json` are also visible to anyone.
+Security: the code only opens the panel. Nothing changes on the website until someone with write access to the repository
+clicks **Commit changes** on GitHub, so a stranger who guessed the code still could not change the site.
+The order e-mail addresses in `site-config.json` are visible to anyone.
 
-## GitHub Pages
+## GitHub Pages (once)
 
 1. On GitHub, open the repository, then **Settings**, then **Pages**.
-2. Under *Build and deployment*, set *Source* to **Deploy from a branch**. Pick the branch that holds these files and the folder **/ (root)**, then **Save**.
-3. After about a minute, the site is live at `https://<your-user>.github.io/<repo>/`.
+2. Under *Build and deployment*, set *Source* to **GitHub Actions**.
+3. Open the **Actions** tab, choose **Publier le site**, then **Run workflow** (or just wait for the next save).
+4. After about a minute, the site is live at `https://<your-user>.github.io/<repo>/`.
 
 The empty `.nojekyll` file tells GitHub to serve the files as they are.

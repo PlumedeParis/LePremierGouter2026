@@ -27,36 +27,6 @@
       </form>
     </main>
 
-    <!-- GitHub key (once per device) -->
-    <main class="adm-login" id="token" hidden>
-      <form class="adm-login-card adm-token-card" id="token-form" autocomplete="off">
-        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Une seule fois, pour toujours</p>
-        <h1>Clé GitHub</h1>
-        <p class="adm-muted">Pour enregistrer, le panneau modifie le site sur GitHub. Il a besoin d’une clé, à créer <strong>une seule fois</strong>. Ensuite, le code suffit, sur tous les appareils.</p>
-        <ol class="adm-steps">
-          <li>
-            Ouvrez
-            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>
-            (connecté au compte GitHub du site).
-          </li>
-          <li><strong>Token name</strong> : « Admin Le Premier Goûter ». <strong>Expiration</strong> : la plus longue possible.</li>
-          <li><strong>Repository access</strong> : <em>Only select repositories</em>, puis choisissez <strong id="repo-name">le dépôt du site</strong>.</li>
-          <li>
-            <strong>Permissions</strong> : cliquez <em>Add permissions</em>, cochez <strong>Contents</strong>, puis à côté de « Contents » changez
-            <em>Read-only</em> en <strong>Read and write</strong>. (Si « Read and write » n’apparaît pas, vérifiez l’étape 3 : le dépôt doit être choisi.)
-          </li>
-          <li>Cliquez <strong>Generate token</strong>, copiez la clé (elle commence par <code>github_pat_</code>) et collez-la ici.</li>
-        </ol>
-        <label class="adm-field">
-          <span>Clé GitHub</span>
-          <input id="token-input" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" />
-        </label>
-        <p class="adm-error" id="token-error" role="alert" hidden></p>
-        <button type="submit" class="btn btn-primary" id="token-btn">Continuer</button>
-        <p class="adm-muted adm-small">La clé est enregistrée verrouillée par votre code : seul le bon code peut l’ouvrir.</p>
-      </form>
-    </main>
-
     <!-- Panel -->
     <div class="adm-app" id="app" hidden>
       <header class="adm-top">
@@ -86,7 +56,17 @@
       </div>
     </div>
 
+    <!-- Last step of "Enregistrer": confirm on GitHub -->
+    <div class="adm-dialog" id="save-dialog" hidden>
+      <div class="adm-dialog-card" role="dialog" aria-modal="true" aria-labelledby="save-dialog-title">
+        <button type="button" class="adm-dialog-close" data-close-dialog aria-label="Fermer">✕</button>
+        <div id="save-dialog-body"></div>
+        <button type="button" class="adm-link" data-close-dialog>Fermer</button>
+      </div>
+    </div>
+
     <script src="js/translations.js"></script>
+    <script src="js/mail.js"></script>
     <script src="js/admin.js"></script>
   </body>
 </html>
