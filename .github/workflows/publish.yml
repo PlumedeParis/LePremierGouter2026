@@ -1,7 +1,7 @@
 # Publishes the site on GitHub Pages.
 # When the admin panel saves, it adds a file in updates/ (through the GitHub website, no key needed).
 # This workflow applies it to site-config.json (and images/uploads/), removes it, and publishes the site.
-# One-time setting: Settings → Pages → Source: "GitHub Actions".
+# Works with Settings → Pages set to "Deploy from a branch" or to "GitHub Actions".
 name: Publier le site
 
 on:

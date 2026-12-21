@@ -61,11 +61,10 @@ Security: the code only opens the panel. Nothing changes on the website until so
 clicks **Commit changes** on GitHub, so a stranger who guessed the code still could not change the site.
 The order e-mail addresses in `site-config.json` are visible to anyone.
 
-## GitHub Pages (once)
+## GitHub Pages
 
-1. On GitHub, open the repository, then **Settings**, then **Pages**.
-2. Under *Build and deployment*, set *Source* to **GitHub Actions**.
-3. Open the **Actions** tab, choose **Publier le site**, then **Run workflow** (or just wait for the next save).
-4. After about a minute, the site is live at `https://<your-user>.github.io/<repo>/`.
+The site is published from the repository: **Settings → Pages → Deploy from a branch** (the default branch, `/ (root)`),
+or **Source: GitHub Actions**. Both work: the workflow `Publier le site` also publishes the site after each admin save.
+The site is live at `https://<your-user>.github.io/<repo>/`.
 
 The empty `.nojekyll` file tells GitHub to serve the files as they are.
