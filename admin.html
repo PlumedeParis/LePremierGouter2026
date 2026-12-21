@@ -30,9 +30,9 @@
     <!-- GitHub key (once per device) -->
     <main class="adm-login" id="token" hidden>
       <form class="adm-login-card adm-token-card" id="token-form" autocomplete="off">
-        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Une seule fois par appareil</p>
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Une seule fois, pour toujours</p>
         <h1>Clé GitHub</h1>
-        <p class="adm-muted">Pour enregistrer, le panneau modifie le site directement sur GitHub. Il a besoin d’une clé, créée une fois :</p>
+        <p class="adm-muted">Pour enregistrer, le panneau modifie le site sur GitHub. Il a besoin d’une clé, à créer <strong>une seule fois</strong>. Ensuite, le code suffit, sur tous les appareils.</p>
         <ol class="adm-steps">
           <li>
             Ouvrez
@@ -53,7 +53,7 @@
         </label>
         <p class="adm-error" id="token-error" role="alert" hidden></p>
         <button type="submit" class="btn btn-primary" id="token-btn">Continuer</button>
-        <p class="adm-muted adm-small">La clé reste uniquement sur cet appareil. Sans elle, personne ne peut modifier le site, même avec le code.</p>
+        <p class="adm-muted adm-small">La clé est enregistrée verrouillée par votre code : seul le bon code peut l’ouvrir.</p>
       </form>
     </main>
 
@@ -80,7 +80,7 @@
           <button type="button" data-tab="texts">✏️ Textes du site</button>
           <button type="button" data-tab="images">🖼️ Images</button>
           <button type="button" data-tab="emails">✉️ E-mails des commandes</button>
-          <button type="button" data-tab="security">🔒 Code admin</button>
+          <button type="button" data-tab="security">⚙️ Réglages</button>
         </nav>
         <main class="adm-main" id="main"></main>
       </div>

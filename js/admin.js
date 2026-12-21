@@ -17,7 +17,8 @@
     return { owner: "PlumedeParis", name: "LePremierGouter2026" };
   })();
   var CONFIG_PATH = "site-config.json";
-  var TOKEN_KEY = "lpg-admin-github-token";
+  var KDF_ITERATIONS = 600000;
+  var ORIGINAL_RECIPIENTS = ["ayfouchet@gmail.com", "llorenz.oliver.fouchet@gmail.com"];
   var I18N = window.LPG_I18N;
   var LANGS = ["fr", "en", "pl"];
   var LANG_LABEL = { fr: "FR", en: "EN", pl: "PL" };
@@ -58,7 +59,7 @@
     code: null,
     token: null,
     sha: null,
-    codeHash: null,
+    admin: null, // { salt, iter, check, vault } saved in site-config.json
     previews: {},
     config: {},
     recipients: [],
@@ -90,7 +91,47 @@
       return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
     });
   }
-  function codeHash(code) { return sha256("lpg:" + code); }
+  /*
+   * The admin code is never stored. From the code we derive (PBKDF2, slow on purpose):
+   *   - a "check" value, saved in site-config.json, to know if a typed code is right;
+   *   - an AES key that locks the GitHub key ("vault"), also saved in site-config.json.
+   * So the GitHub key is pasted once, and after that the code alone opens the panel on any device.
+   */
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
+  function unhex(h) { var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
+
+  function deriveFromCode(code, saltHex, iter) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveBits"])
+      .then(function (base) {
+        return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: unhex(saltHex), iterations: iter }, base, 512);
+      })
+      .then(function (bits) {
+        var b = new Uint8Array(bits);
+        return crypto.subtle.importKey("raw", b.slice(0, 32), "AES-GCM", false, ["encrypt", "decrypt"]).then(function (key) {
+          return { key: key, check: hex(b.slice(32)) };
+        });
+      });
+  }
+
+  function newAdmin(code, token) {
+    var salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    return deriveFromCode(code, salt, KDF_ITERATIONS).then(function (d) {
+      var admin = { salt: salt, iter: KDF_ITERATIONS, check: d.check };
+      if (!token) return admin;
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, d.key, new TextEncoder().encode(token)).then(function (ct) {
+        admin.vault = { iv: hex(iv), data: hex(ct) };
+        return admin;
+      });
+    });
+  }
+
+  function openVault(admin, key) {
+    if (!admin.vault) return Promise.resolve(null);
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: unhex(admin.vault.iv) }, key, unhex(admin.vault.data))
+      .then(function (pt) { return new TextDecoder().decode(pt); })
+      .catch(function () { return null; });
+  }
 
   function toBase64(text) {
     var bytes = new TextEncoder().encode(text), bin = "";
@@ -332,7 +373,7 @@
     refreshSaveButton();
   }
 
-  function currentSnapshot() { return JSON.stringify({ c: state.config, r: state.recipients, h: state.codeHash }); }
+  function currentSnapshot() { return JSON.stringify({ c: state.config, r: state.recipients, a: state.admin }); }
   function isDirty() { return currentSnapshot() !== state.snapshot; }
 
   function refreshSaveButton() {
@@ -533,14 +574,15 @@
   /* ---------- Security ---------- */
 
   function securityHTML() {
-    return "<h2>Code admin</h2><p class=\"adm-intro\">Changez le code qui ouvre ce panneau. Le changement est enregistré tout de suite " +
+    return "<h2>Réglages</h2><p class=\"adm-intro\">Changez le code qui ouvre ce panneau. Le changement est enregistré tout de suite " +
       "(avec les autres modifications en cours) et actif dans environ une minute.</p>" +
       '<form class="adm-security adm-card" id="code-form"><label class="adm-field"><span>Nouveau code</span><input type="password" id="code-new" inputmode="numeric" autocomplete="new-password"></label>' +
       '<label class="adm-field"><span>Confirmer le nouveau code</span><input type="password" id="code-confirm" inputmode="numeric" autocomplete="new-password"></label>' +
       '<p class="adm-error" id="code-error" hidden></p><button type="submit" class="btn btn-primary btn-sm">Changer le code</button></form>' +
-      '<section class="adm-card"><h3>Clé GitHub de cet appareil</h3><p class="adm-muted">Cet appareil garde la clé GitHub qui permet d’enregistrer. ' +
-      "Sur un appareil partagé, retirez-la après usage.</p>" +
-      '<button type="button" class="adm-small-btn is-danger" id="forget-token">Retirer la clé de cet appareil</button></section>';
+      '<section class="adm-card"><h3>Remettre le site comme au début</h3><p class="adm-muted">Annule toutes les modifications faites depuis ce panneau : ' +
+      "textes, produits et photos reviennent à la version d’origine. Le code admin reste le même.</p>" +
+      '<label class="adm-age" style="margin:12px 0"><input type="checkbox" id="reset-emails"> Remettre aussi les e-mails de commande d’origine</label>' +
+      '<button type="button" class="adm-small-btn is-danger" id="reset-site">Réinitialiser le site</button></section>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -673,12 +715,13 @@
       box.hidden = true;
       if (a.length < 4) { box.textContent = errorText("code_too_short"); box.hidden = false; return; }
       if (a !== b) { box.textContent = "Les deux codes ne sont pas identiques."; box.hidden = false; return; }
-      codeHash(a).then(function (h) {
-        state.codeHash = h;
+      setStatus("Changement du code…");
+      newAdmin(a, state.token).then(function (admin) {
+        state.admin = admin;
         state.code = a;
         try { sessionStorage.setItem(SESSION_KEY, a); } catch (er) {}
         e.target.reset();
-        return save("Nouveau code enregistré ✓");
+        return save("Nouveau code enregistré ✓ — actif dans environ 1 minute.");
       });
     }
   });
@@ -686,7 +729,7 @@
   function fileContent() {
     var out = clone(state.config);
     out.orders = { recipients: state.recipients.filter(isEmail) };
-    out.adminCodeHash = state.codeHash;
+    out.admin = state.admin;
     return JSON.stringify(out, null, 2) + "\n";
   }
 
@@ -742,24 +785,32 @@
 
   var wrongTries = 0;
 
-  // Step 1: check the code against the hash saved in site-config.json
-  function checkCode(code) {
+  function readPublicConfig() {
     return fetch(CONFIG_PATH + "?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : {}; })
-      .catch(function () { return {}; })
-      .then(function (cfg) {
-        return codeHash(code).then(function (h) { return !!cfg.adminCodeHash && h === cfg.adminCodeHash; });
-      });
+      .catch(function () { return {}; });
   }
 
-  // Step 2: load the current settings from GitHub (with this device's key)
+  // Checks the code; resolves to { key, admin } when right, null when wrong
+  function checkCode(code) {
+    return readPublicConfig().then(function (cfg) {
+      var admin = cfg.admin;
+      if (!admin || !admin.salt || !admin.check) return null;
+      return deriveFromCode(code, admin.salt, admin.iter || KDF_ITERATIONS).then(function (d) {
+        return d.check === admin.check ? { key: d.key, admin: admin } : null;
+      });
+    });
+  }
+
+  // Loads the current settings from GitHub and shows the panel
   function openPanel() {
     return gh("GET", "/contents/" + CONFIG_PATH + "?t=" + Date.now()).then(function (file) {
       var cfg = JSON.parse(fromBase64(file.content || "e30="));
       state.sha = file.sha;
       state.recipients = (cfg.orders && cfg.orders.recipients) || [];
-      state.codeHash = cfg.adminCodeHash;
+      state.admin = cfg.admin || state.admin;
       delete cfg.orders;
+      delete cfg.admin;
       delete cfg.adminCodeHash;
       state.config = cfg;
       state.snapshot = currentSnapshot();
@@ -771,15 +822,21 @@
     });
   }
 
-  function afterCode() {
-    var token = null;
-    try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
-    if (!token) { $("#login").hidden = true; $("#token").hidden = false; $("#token-input").focus(); return Promise.resolve(); }
-    state.token = token;
-    return openPanel().catch(function (err) {
-      $("#login").hidden = true;
-      $("#token").hidden = false;
-      showTokenError(ghError(err));
+  function showTokenScreen(error) {
+    $("#login").hidden = true;
+    $("#token").hidden = false;
+    showTokenError(error || "");
+    $("#token-input").focus();
+  }
+
+  function afterCode(result) {
+    return openVault(result.admin, result.key).then(function (token) {
+      if (!token) return showTokenScreen();
+      state.token = token;
+      return openPanel().catch(function (err) {
+        state.token = null;
+        showTokenScreen(err.status === 401 ? "La clé GitHub enregistrée ne marche plus (expirée ou supprimée). Collez-en une nouvelle." : ghError(err));
+      });
     });
   }
 
@@ -789,11 +846,13 @@
     var code = $("#login-code").value.trim();
     var btn = $("#login-btn");
     btn.disabled = true;
+    btn.textContent = "Vérification…";
     showLoginError("");
     setTimeout(function () {
-      checkCode(code).then(function (ok) {
+      checkCode(code).then(function (result) {
         btn.disabled = false;
-        if (!ok) {
+        btn.textContent = "Entrer";
+        if (!result) {
           wrongTries++;
           showLoginError(wrongTries >= 5 ? "Code incorrect. Patientez un peu avant de réessayer." : "Code incorrect.");
           if (wrongTries >= 5) { btn.disabled = true; setTimeout(function () { btn.disabled = false; }, 30000); }
@@ -801,7 +860,7 @@
         }
         state.code = code;
         try { sessionStorage.setItem(SESSION_KEY, code); } catch (er) {}
-        afterCode();
+        afterCode(result);
       });
     }, Math.min(3000, wrongTries * 400));
   });
@@ -812,32 +871,37 @@
     el.hidden = !text;
   }
 
+  // One-time setup: the GitHub key is checked, locked with the code and saved in site-config.json
   $("#token-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var token = $("#token-input").value.trim();
     var btn = $("#token-btn");
     showTokenError("");
-    if (!token) return;
+    if (!token || !state.code) return;
     btn.disabled = true;
     gh("GET", "", null, token)
       .then(function (repo) {
-        if (!repo.permissions || !repo.permissions.push) {
-          var err = new Error("no push"); err.status = 403; throw err;
-        }
+        if (!repo.permissions || !repo.permissions.push) { var err = new Error("no push"); err.status = 403; throw err; }
         state.token = token;
-        try { localStorage.setItem(TOKEN_KEY, token); } catch (er) {}
-        return openPanel();
+        return newAdmin(state.code, token);
       })
-      .catch(function (err) { showTokenError(ghError(err)); })
+      .then(function (admin) {
+        return openPanel().then(function () {
+          state.admin = admin; // replaces the version without the locked key
+          return save("Clé enregistrée ✓ — désormais, le code suffit sur tous les appareils.");
+        });
+      })
+      .catch(function (err) { state.token = null; showTokenError(ghError(err)); })
       .then(function () { btn.disabled = false; });
   });
 
+  // Reset the site to how it was at the start
   document.addEventListener("click", function (e) {
-    if (e.target.id !== "forget-token") return;
-    if (!confirm("Retirer la clé GitHub de cet appareil ? Il faudra la recoller pour enregistrer.")) return;
-    try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(SESSION_KEY); } catch (er) {}
-    state.snapshot = currentSnapshot();
-    location.reload();
+    if (e.target.id !== "reset-site") return;
+    if (!confirm("Remettre tout le site comme au début ? Toutes les modifications faites depuis le panneau seront annulées.")) return;
+    state.config = {};
+    if ($("#reset-emails").checked) state.recipients = ORIGINAL_RECIPIENTS.slice();
+    save("Site réinitialisé ✓ — visible dans environ 1 minute.").then(function () { render(); });
   });
 
   function start() {
@@ -849,7 +913,7 @@
         var saved = null;
         try { saved = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
         if (saved) {
-          checkCode(saved).then(function (ok) { if (ok) { state.code = saved; afterCode(); } else $("#login-code").focus(); });
+          checkCode(saved).then(function (r) { if (r) { state.code = saved; afterCode(r); } else $("#login-code").focus(); });
         } else $("#login-code").focus();
       })
       .catch(function () { showLoginError("Impossible de lire index.html."); });

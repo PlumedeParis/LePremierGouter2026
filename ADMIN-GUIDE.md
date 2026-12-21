@@ -7,8 +7,10 @@
 5. Click the red **Enregistrer** button (top right).
 6. Wait **1 minute**, then refresh the website. Your changes are online.
 
-**Only the first time on a new computer or phone:** the panel asks for a "GitHub key".
-Follow the 5 steps on that screen (about 2 minutes), paste the key, and click **Continuer**.
-After that, that device only needs the code.
+**Only the very first time (once, ever):** the panel asks for a "GitHub key".
+Follow the steps on that screen, paste the key, and click **Continuer**.
+After that, **the code alone is enough, on every computer and phone.**
+
+**To put the website back like at the start:** Admin panel, then **Réglages**, then **Réinitialiser le site**.
 
 Website: https://plumedeparis.github.io/LePremierGouter2026/

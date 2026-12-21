@@ -1,6 +1,13 @@
 {
   "orders": {
-    "recipients": ["ayfouchet@gmail.com", "llorenz.oliver.fouchet@gmail.com"]
+    "recipients": [
+      "ayfouchet@gmail.com",
+      "llorenz.oliver.fouchet@gmail.com"
+    ]
   },
-  "adminCodeHash": "c8c8182f956018548c65a74fd6695175a87a1f3bbaa3a4a133ffac36acb8cd12"
+  "admin": {
+    "salt": "338f9612ac66d08548849de34e62acae",
+    "iter": 600000,
+    "check": "b6cc4d3d21bc1211e821d4da3a7dba5fff80803068b36dc0d17905f42364e636"
+  }
 }

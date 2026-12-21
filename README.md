@@ -15,7 +15,7 @@ or upload the folder to any static host (GitHub Pages, Netlify, OVH, etc.).
 | `js/main.js` | Interactions: language switch, search (⌘K or `/`), settings, reservation form, menu, photo lightbox, mobile menu, FAQ, scroll animations. |
 | `js/translations.js` | English and Polish texts for the page (`page`), and every pop-up text in FR/EN/PL (`ui`). |
 | `js/icons.js` | The icons (Lucide) the pop-ups use. |
-| `site-config.json` | Everything saved from the admin panel (changed texts, products, photos, order e-mails, admin code hash). |
+| `site-config.json` | Everything saved from the admin panel (changed texts, products, photos, order e-mails, admin code check and the locked GitHub key). |
 | `admin.html`, `js/admin.js`, `css/admin.css` | The admin panel. |
 | `images/`, `fonts/`, `favicon.svg` | Photos, fonts (Cormorant Garamond and Manrope, Latin subsets) and icon. |
 
@@ -49,20 +49,17 @@ choose which addresses receive the orders, and change the admin code.
 **Enregistrer** (Save) writes the changes into `site-config.json` in this repository through the GitHub API.
 GitHub Pages republishes the site on its own, and the change is live in about 1 minute.
 
-**GitHub key (once per device):** to be allowed to save, the panel asks for a GitHub "fine-grained personal access token",
-and shows the steps on screen:
-- create it at https://github.com/settings/personal-access-tokens/new
-- *Repository access*: only this repository
-- *Permissions*: **Contents: Read and write**
+**GitHub key (once, ever):** the first time, the panel asks for a GitHub "fine-grained personal access token".
+The screen shows the steps: only this repository, **Contents: Read and write**.
+The panel locks the key with the admin code (PBKDF2 + AES-GCM) and saves it in `site-config.json`.
+From then on, the code alone opens the panel and saves, on any device.
 
-The key stays in that device's browser only.
+**Reset:** in the panel, go to *Réglages*, then *Réinitialiser le site*. Every text, product and photo goes back to the original.
 
-Security, honestly:
-- The real lock is the GitHub key. Without it, nobody can change the site, even if they know the code.
-- The admin code only opens the panel. It's stored as a hash in `site-config.json`, which is public, and a 6-digit
-  code can be guessed from that hash. So never share the GitHub key, and remove it from shared computers
-  (tab *Code admin*, then *Retirer la clé de cet appareil*).
-- The order e-mail addresses are in `site-config.json`, so anyone who looks at the site's files can see them.
+Security, honestly: the locked key is in a public file. Someone with a powerful computer can try every 6-digit code
+in minutes, and could then change the website. A longer code (10 or more characters, letters and numbers) makes that far harder.
+If it ever happens, delete the key on GitHub (Settings, Developer settings, Personal access tokens), make a new one, and reset the site.
+The order e-mail addresses in `site-config.json` are also visible to anyone.
 
 ## GitHub Pages
 
