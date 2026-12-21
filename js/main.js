@@ -194,11 +194,108 @@
     });
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Settings saved from the admin panel (admin.html)                   */
+  /* ------------------------------------------------------------------ */
+  /*
+   * The admin panel stores only what was changed, in this shape:
+   *   page:     { "t20": { fr: [..], en: [..], pl: [..] }, "a61": { fr: "..", en: "..", pl: ".." } }
+   *   ui:       { "fr.reserve.title": "...", "en.menu.note": "..." }
+   *   products: { croquer: [{ fr, en, pl, age }], siroter: [...], partager: [...] }
+   *   images:   { "images/crepes.jpg": "https://..." }
+   */
+
+  var BACKEND = String(window.LPG_BACKEND_URL || "").trim();
+  var CONFIG_CACHE_KEY = "lpg-site-config";
+  var DEFAULTS = null;
+  var IMAGES = {};
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function rememberDefaults() {
+    DEFAULTS = { page: clone(I18N.page), ui: clone(I18N.ui), frText: clone(frText), frAttr: clone(frAttr) };
+    $$("img[src]").forEach(function (img) { img.setAttribute("data-default-src", img.getAttribute("src")); });
+  }
+
+  function imageUrl(path) {
+    var url = IMAGES[path];
+    return url && /^(https:\/\/|images\/)/.test(url) ? url : path;
+  }
+
+  function setPath(obj, path, value) {
+    var parts = path.split(".");
+    for (var i = 0; i < parts.length - 1; i++) {
+      if (obj == null || typeof obj !== "object" || !(parts[i] in obj)) return;
+      obj = obj[parts[i]];
+    }
+    var last = parts[parts.length - 1];
+    if (obj && typeof obj === "object" && typeof obj[last] === "string" && typeof value === "string") obj[last] = value;
+  }
+
+  function applyConfig(cfg) {
+    cfg = cfg || {};
+    I18N.page = clone(DEFAULTS.page);
+    I18N.ui = clone(DEFAULTS.ui);
+    frText = clone(DEFAULTS.frText);
+    frAttr = clone(DEFAULTS.frAttr);
+    IMAGES = cfg.images && typeof cfg.images === "object" ? cfg.images : {};
+
+    var page = cfg.page || {};
+    Object.keys(page).forEach(function (key) {
+      var v = page[key] || {};
+      var isAttr = key in frAttr;
+      if (!isAttr && !(key in frText)) return;
+      if (v.fr != null) { if (isAttr) frAttr[key] = String(v.fr); else frText[key] = [].concat(v.fr).map(String); }
+      I18N.page[key] = I18N.page[key] || {};
+      ["en", "pl"].forEach(function (l) {
+        if (v[l] != null) I18N.page[key][l] = isAttr ? String(v[l]) : [].concat(v[l]).map(String);
+      });
+    });
+
+    var ui = cfg.ui || {};
+    Object.keys(ui).forEach(function (path) { setPath(I18N.ui, path, ui[path]); });
+
+    var products = cfg.products || {};
+    LANGS.forEach(function (l) {
+      var cats = I18N.ui[l.code] && I18N.ui[l.code].menu.categories;
+      (cats || []).forEach(function (cat) {
+        if (!Array.isArray(products[cat.id])) return;
+        cat.items = products[cat.id].filter(function (p) { return p && (p.fr || p[l.code]); }).map(function (p) {
+          return { name: String(p[l.code] || p.fr), age: !!p.age };
+        });
+      });
+    });
+
+    $$("img[data-default-src]").forEach(function (img) {
+      var src = imageUrl(img.getAttribute("data-default-src"));
+      if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+    });
+
+    translatePage(state.lang);
+    if (state.mobileMenu) renderMobileMenu();
+    if (state.overlay && state.overlay !== "reserve") renderOverlay();
+    if (state.lightbox !== null) renderLightbox();
+  }
+
+  function loadConfig() {
+    if (!BACKEND) return;
+    fetch(BACKEND + (BACKEND.indexOf("?") === -1 ? "?" : "&") + "action=config", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok || typeof res.config !== "object") return;
+        var text = JSON.stringify(res.config);
+        var before = null;
+        try { before = localStorage.getItem(CONFIG_CACHE_KEY); localStorage.setItem(CONFIG_CACHE_KEY, text); } catch (e) {}
+        if (before !== text) applyConfig(res.config);
+      })
+      .catch(function () {});
+  }
+
   function translatePage(lang) {
     var dict = I18N.page;
     $$("[data-i18n]").forEach(function (el) {
       var key = el.getAttribute("data-i18n");
-      var value = lang === "fr" ? frText[key] : dict[key] && dict[key][lang];
+      var value = lang === "fr" ? frText[key] : (dict[key] && dict[key][lang]) || frText[key];
       if (value == null) return;
       if (!Array.isArray(value)) value = [value];
       var nodes = textNodes(el);
@@ -208,7 +305,7 @@
     $$("[data-i18n-attr]").forEach(function (el) {
       el.getAttribute("data-i18n-attr").split(";").forEach(function (pair) {
         var p = pair.split(":");
-        var v = lang === "fr" ? frAttr[p[1]] : dict[p[1]] && dict[p[1]][lang];
+        var v = lang === "fr" ? frAttr[p[1]] : (dict[p[1]] && dict[p[1]][lang]) || frAttr[p[1]];
         if (v != null) el.setAttribute(p[0], v);
       });
     });
@@ -677,6 +774,7 @@
       '<input type="text" name="name" value="' + esc(r.name) + '" placeholder="' + esc(T.reserve.namePlaceholder) + '" autocomplete="given-name"></label>' +
       '<label class="field"><span class="field-label">' + esc(T.reserve.emailLabel) + opt + "</span>" +
       '<input type="email" name="email" value="' + esc(r.email) + '" placeholder="' + esc(T.reserve.emailPlaceholder) + '" autocomplete="email"></label></div>' +
+      '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
       '<button type="submit" class="btn btn-primary reserve-submit"><span>' + esc(T.reserve.submit) + "</span>" + icon("ArrowRight", 18, { hidden: true }) + "</button>" +
       '<p class="reserve-footnote">' + icon("CreditCard", 14, { hidden: true }) + esc(T.reserve.footnote) + "</p></form>";
   }
@@ -733,6 +831,17 @@
     ].join("\n");
   }
 
+  // Sends the reservation to the backend, which e-mails it to the order recipients
+  function sendToBackend(d) {
+    if (!BACKEND) return;
+    var order = {};
+    for (var k in d) order[k] = d[k];
+    order.page = location.href;
+    order.website = ($('input[name="website"]', overlayEl) || {}).value || "";
+    // text/plain body: no CORS preflight (Apps Script does not answer those)
+    fetch(BACKEND, { method: "POST", body: JSON.stringify({ action: "order", order: order }) }).catch(function () {});
+  }
+
   // Posts the reservation to the Google Form through a hidden iframe
   function sendToGoogleForm(d) {
     var message = buildMessage(d);
@@ -775,7 +884,7 @@
     overlayEl.addEventListener("submit", function (e) {
       e.preventDefault();
       var T = t();
-      sendToGoogleForm({
+      var order = {
         order: reserve.order,
         want: T.reserve.wants[reserve.want],
         guests: guestsLabel(reserve.guests, state.lang),
@@ -783,7 +892,9 @@
         name: reserve.name,
         email: reserve.email,
         lang: state.lang,
-      });
+      };
+      sendToGoogleForm(order);
+      sendToBackend(order);
       reserve.sent = true;
       rerenderReserveMain();
     });
@@ -917,7 +1028,7 @@
       '<div class="lightbox-top"><span class="lightbox-counter">' + pad2(i + 1) + " / " + pad2(n) + "</span>" +
       '<button type="button" class="lightbox-btn" aria-label="' + esc(T.gallery.close) + '" data-close>' + icon("X", 22) + "</button></div>" +
       '<button type="button" class="lightbox-nav lightbox-prev" aria-label="' + esc(T.gallery.prev) + '" data-prev>' + icon("ChevronLeft", 28) + "</button>" +
-      '<figure class="lightbox-figure"><img src="' + GALLERY_IMAGES[item.id] + '" alt="' + esc(item.alt) + '">' +
+      '<figure class="lightbox-figure"><img src="' + esc(imageUrl(GALLERY_IMAGES[item.id])) + '" alt="' + esc(item.alt) + '">' +
       '<figcaption><span class="lightbox-caption-index">' + pad2(i + 1) + "</span>" +
       '<div class="lightbox-caption"><strong>' + esc(item.title) + "</strong><span>" + esc(item.subtitle) + "</span></div></figcaption></figure>" +
       '<button type="button" class="lightbox-nav lightbox-next" aria-label="' + esc(T.gallery.next) + '" data-next>' + icon("ChevronRight", 28) + "</button></div>";
@@ -1054,9 +1165,13 @@
 
   var ICONS = window.LPG_ICONS;
   captureFrench();
+  rememberDefaults();
   document.documentElement.classList.toggle("reduce-motion", state.reduceMotion);
-  if (state.lang !== "fr") translatePage(state.lang);
-  else translatePage("fr");
+  var cachedConfig = null;
+  try { cachedConfig = JSON.parse(localStorage.getItem(CONFIG_CACHE_KEY) || "null"); } catch (e) {}
+  if (cachedConfig) applyConfig(cachedConfig);
+  else translatePage(state.lang);
   setupReveal();
   onScroll();
+  loadConfig();
 })();

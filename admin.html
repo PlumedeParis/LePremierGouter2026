@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <title>Admin — Le Premier Goûter</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body class="adm">
+    <!-- Login -->
+    <main class="adm-login" id="login">
+      <form class="adm-login-card" id="login-form" autocomplete="off">
+        <img src="favicon.svg" alt="" width="56" height="56" />
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Espace admin</p>
+        <h1>Le Premier Goûter</h1>
+        <p class="adm-muted">Entrez le code admin pour modifier le site.</p>
+        <label class="adm-field">
+          <span>Code</span>
+          <input id="login-code" type="password" inputmode="numeric" autocomplete="current-password" required />
+        </label>
+        <p class="adm-error" id="login-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary" id="login-btn">Entrer</button>
+        <a class="adm-link" href="./">← Retour au site</a>
+      </form>
+    </main>
+
+    <!-- Panel -->
+    <div class="adm-app" id="app" hidden>
+      <header class="adm-top">
+        <div class="adm-brand">
+          <img src="favicon.svg" alt="" width="34" height="34" />
+          <div>
+            <strong>Le Premier Goûter</strong>
+            <span>Panneau admin</span>
+          </div>
+        </div>
+        <div class="adm-top-actions">
+          <span class="adm-status" id="status" aria-live="polite"></span>
+          <a class="btn btn-outline btn-sm" href="./" target="_blank" rel="noopener">Voir le site ↗</a>
+          <button type="button" class="btn btn-primary btn-sm" id="save-btn" disabled>Enregistrer</button>
+          <button type="button" class="adm-logout" id="logout-btn">Se déconnecter</button>
+        </div>
+      </header>
+      <div class="adm-body">
+        <nav class="adm-tabs" id="tabs" aria-label="Sections du panneau">
+          <button type="button" data-tab="products" class="is-active">🛍️ Produits</button>
+          <button type="button" data-tab="texts">✏️ Textes du site</button>
+          <button type="button" data-tab="images">🖼️ Images</button>
+          <button type="button" data-tab="emails">✉️ E-mails des commandes</button>
+          <button type="button" data-tab="security">🔒 Code admin</button>
+        </nav>
+        <main class="adm-main" id="main"></main>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/translations.js"></script>
+    <script src="js/admin.js"></script>
+  </body>
+</html>
