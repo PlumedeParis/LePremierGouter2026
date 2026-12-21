@@ -1,0 +1,1062 @@
+/*
+ * Le Premier Goûter — site script (plain JavaScript, no framework).
+ *
+ * The page content lives in index.html (in French). This file adds:
+ *   - language switching (FR / EN / PL) using js/translations.js
+ *   - the pop-ups: search, settings, reservation form, menu ("la carte"), photo lightbox
+ *   - the mobile menu, the FAQ accordion, scroll progress and reveal animations
+ */
+(function () {
+  "use strict";
+
+  var I18N = window.LPG_I18N;
+  var LANGS = [
+    { code: "fr", name: "Français", short: "FR" },
+    { code: "en", name: "English", short: "EN" },
+    { code: "pl", name: "Polski", short: "PL" },
+  ];
+  var LANG_KEY = "lpg-lang";
+  var MOTION_KEY = "lpg-reduce-motion";
+
+  // Google Form that receives reservations
+  var FORM_ID = "1FAIpQLSfpAjkbQaGLe3CDy53ukY0gQu8zLBLe7NycNqpQFtr6o9TQMw";
+  var FORM_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/formResponse";
+  var FORM_ENTRY_ALL = "entry.1061715029";
+  var FORM_ENTRY_DRINKS = "entry.1983391653";
+  var FORM_OTHER = "__other_option__";
+
+  var GALLERY_ORDER = ["crepes", "mocktails", "latte", "dessert"];
+  var GALLERY_IMAGES = {
+    crepes: "images/crepes.jpg",
+    mocktails: "images/mocktails.jpg",
+    latte: "images/latte.jpg",
+    dessert: "images/panna-cotta.jpg",
+  };
+  var MENU_ICONS = ["Croissant", "CupSoda", "Coffee"];
+
+  /* ------------------------------------------------------------------ */
+  /* Helpers                                                            */
+  /* ------------------------------------------------------------------ */
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function kebab(s) { return s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(); }
+
+  // Lucide icon (same markup as the original site)
+  function icon(name, size, opts) {
+    opts = opts || {};
+    size = size || 24;
+    var cls = "lucide lucide-" + kebab(name) + (opts.className ? " " + opts.className : "");
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (opts.strokeWidth || 2) +
+      '" stroke-linecap="round" stroke-linejoin="round" class="' + cls + '"' +
+      (opts.hidden ? ' aria-hidden="true"' : "") + ">" + ICONS[name] + "</svg>";
+  }
+
+  function eyebrow(text, extraClass) {
+    return '<p class="eyebrow' + (extraClass ? " " + extraClass : "") +
+      '"><span class="eyebrow-line" aria-hidden="true"></span>' + esc(text) + "</p>";
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function normalize(s) {
+    return String(s).toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function guestsLabel(n, lang) {
+    if (lang === "en") return n + " " + (n === 1 ? "guest" : "guests");
+    if (lang === "pl") {
+      if (n === 1) return "1 osoba";
+      var a = n % 10, b = n % 100;
+      return a >= 2 && a <= 4 && (b < 12 || b > 14) ? n + " osoby" : n + " osób";
+    }
+    return n + " " + (n > 1 ? "personnes" : "personne");
+  }
+
+  function resultsLabel(n, lang) {
+    if (lang === "en") return n + " " + (n === 1 ? "result" : "results");
+    if (lang === "pl") {
+      if (n === 1) return "1 wynik";
+      var a = n % 10, b = n % 100;
+      return a >= 2 && a <= 4 && (b < 12 || b > 14) ? n + " wyniki" : n + " wyników";
+    }
+    return n + " " + (n > 1 ? "résultats" : "résultat");
+  }
+
+  function flag(code) {
+    if (code === "fr") {
+      return '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" rx="3" fill="#FFFFFF"></rect><path d="M0 0h10v20H0z" fill="#2E4A8F"></path><path d="M20 0h10v20H20z" fill="#D94843"></path><rect x=".5" y=".5" width="29" height="19" rx="2.5" fill="none" stroke="rgba(28,37,65,.2)"></rect></svg>';
+    }
+    if (code === "pl") {
+      return '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" rx="3" fill="#FFFFFF"></rect><path d="M0 10h30v7a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z" fill="#D94843"></path><rect x=".5" y="1.5" width="29" height="17" rx="2.5" fill="none" stroke="rgba(28,37,65,.2)" transform="translate(0 1)"></rect></svg>';
+    }
+    return '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><clipPath id="flag-en-clip"><rect width="30" height="20" rx="3"></rect></clipPath><g clip-path="url(#flag-en-clip)"><rect width="30" height="20" fill="#21386F"></rect><path d="M0 0l30 20M30 0L0 20" stroke="#FFFFFF" stroke-width="4.4"></path><path d="M0 0l30 20M30 0L0 20" stroke="#D94843" stroke-width="1.8"></path><path d="M15 0v20M0 10h30" stroke="#FFFFFF" stroke-width="6.2"></path><path d="M15 0v20M0 10h30" stroke="#D94843" stroke-width="3.4"></path></g><rect x=".5" y=".5" width="29" height="19" rx="2.5" fill="none" stroke="rgba(28,57,111,.35)"></rect></svg>';
+  }
+
+  // Copy of the footer emblem (light version) for the reservation pop-up
+  var emblemCount = 0;
+  function emblem(size, className) {
+    var src = $(".footer-emblem svg");
+    if (!src) return "";
+    var svg = src.cloneNode(true);
+    var suffix = "-m" + (++emblemCount);
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", (size * 360) / 400);
+    svg.setAttribute("class", className);
+    svg.removeAttribute("role");
+    svg.removeAttribute("aria-label");
+    svg.setAttribute("aria-hidden", "true");
+    var html = svg.outerHTML;
+    $$("[id]", svg).forEach(function (el) {
+      html = html.split('id="' + el.id + '"').join('id="' + el.id + suffix + '"')
+        .split("#" + el.id + '"').join("#" + el.id + suffix + '"')
+        .split("#" + el.id + ")").join("#" + el.id + suffix + ")");
+    });
+    return html;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* State                                                              */
+  /* ------------------------------------------------------------------ */
+
+  function readLang() {
+    try {
+      var l = localStorage.getItem(LANG_KEY);
+      if (LANGS.some(function (x) { return x.code === l; })) return l;
+    } catch (e) {}
+    return "fr";
+  }
+
+  function readMotion() {
+    try {
+      var v = localStorage.getItem(MOTION_KEY);
+      if (v !== null) return v === "1";
+    } catch (e) {}
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  var state = {
+    lang: readLang(),
+    reduceMotion: readMotion(),
+    overlay: null, // "search" | "menu" | "settings" | "reserve" | null
+    mobileMenu: false,
+    lightbox: null, // index or null
+    menuTab: 0,
+    faq: "gratuit",
+  };
+
+  function t() { return I18N.ui[state.lang] || I18N.ui.fr; }
+
+  function prefersReduced() {
+    return state.reduceMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function scrollToId(id) {
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" });
+  }
+
+  function scrollTop() {
+    closeMobileMenu();
+    window.scrollTo({ top: 0, behavior: prefersReduced() ? "auto" : "smooth" });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Page translation                                                   */
+  /* ------------------------------------------------------------------ */
+
+  var frText = {};
+  var frAttr = {};
+
+  function textNodes(el) {
+    return Array.prototype.filter.call(el.childNodes, function (n) {
+      return n.nodeType === 3 && n.data.trim() !== "";
+    });
+  }
+
+  function captureFrench() {
+    $$("[data-i18n]").forEach(function (el) {
+      frText[el.getAttribute("data-i18n")] = textNodes(el).map(function (n) { return n.data; });
+    });
+    $$("[data-i18n-attr]").forEach(function (el) {
+      el.getAttribute("data-i18n-attr").split(";").forEach(function (pair) {
+        var p = pair.split(":");
+        frAttr[p[1]] = el.getAttribute(p[0]);
+      });
+    });
+  }
+
+  function translatePage(lang) {
+    var dict = I18N.page;
+    $$("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      var value = lang === "fr" ? frText[key] : dict[key] && dict[key][lang];
+      if (value == null) return;
+      if (!Array.isArray(value)) value = [value];
+      var nodes = textNodes(el);
+      if (!nodes.length) { el.textContent = value.join(""); return; }
+      nodes.forEach(function (n, i) { if (value[i] != null) n.data = value[i]; });
+    });
+    $$("[data-i18n-attr]").forEach(function (el) {
+      el.getAttribute("data-i18n-attr").split(";").forEach(function (pair) {
+        var p = pair.split(":");
+        var v = lang === "fr" ? frAttr[p[1]] : dict[p[1]] && dict[p[1]][lang];
+        if (v != null) el.setAttribute(p[0], v);
+      });
+    });
+    $$(".footer-langs [data-lang]").forEach(function (b) {
+      var on = b.getAttribute("data-lang") === lang;
+      b.className = on ? "is-active" : "";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var T = t();
+    document.documentElement.lang = lang;
+    document.title = T.meta.title;
+    var meta = $('meta[name="description"]');
+    if (meta) meta.setAttribute("content", T.meta.description);
+    updateMenuToggle();
+  }
+
+  function setLang(lang) {
+    state.lang = lang;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    translatePage(lang);
+    if (state.mobileMenu) renderMobileMenu();
+    if (state.overlay) renderOverlay();
+    if (state.lightbox !== null) renderLightbox();
+  }
+
+  function setReduceMotion(on) {
+    state.reduceMotion = on;
+    document.documentElement.classList.toggle("reduce-motion", on);
+    try { localStorage.setItem(MOTION_KEY, on ? "1" : "0"); } catch (e) {}
+    setupReveal();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Scroll: progress bar + header shadow                               */
+  /* ------------------------------------------------------------------ */
+
+  var raf = 0;
+  function onScroll() {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function () {
+      var y = window.scrollY;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      $(".site-header").classList.toggle("is-scrolled", y > 24);
+      $(".progress-bar span").style.transform = "scaleX(" + (max > 0 ? Math.min(1, Math.max(0, y / max)) : 0) + ")";
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Reveal-on-scroll animations                                        */
+  /* ------------------------------------------------------------------ */
+
+  var observer = null;
+  function setupReveal() {
+    if (observer) { observer.disconnect(); observer = null; }
+    var els = $$("[data-reveal]");
+    if (state.reduceMotion || !("IntersectionObserver" in window)) {
+      els.forEach(function (el) { el.classList.add("is-visible"); });
+      return;
+    }
+    observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("is-visible"); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+    els.forEach(function (el) { if (!el.classList.contains("is-visible")) observer.observe(el); });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Body scroll lock + mobile bar visibility                           */
+  /* ------------------------------------------------------------------ */
+
+  function syncLayers() {
+    var anyOpen = !!state.overlay || state.lightbox !== null || state.mobileMenu;
+    document.body.style.overflow = anyOpen ? "hidden" : "";
+    var bar = $(".mobile-bar");
+    if (bar) bar.hidden = anyOpen;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Mobile menu                                                        */
+  /* ------------------------------------------------------------------ */
+
+  function navItems() {
+    var T = t();
+    return [
+      { id: "maison", label: T.nav.maison },
+      { id: "experience", label: T.nav.experience },
+      { id: "galerie", label: T.nav.galerie },
+      { id: "faq", label: T.nav.faq },
+      { id: "trouver", label: T.nav.trouver },
+    ];
+  }
+
+  function updateMenuToggle() {
+    var btn = $(".menu-toggle");
+    if (!btn) return;
+    var T = t();
+    btn.setAttribute("aria-label", state.mobileMenu ? T.nav.closeMenu : T.nav.openMenu);
+    btn.setAttribute("aria-expanded", state.mobileMenu ? "true" : "false");
+    btn.innerHTML = state.mobileMenu ? icon("X", 21) : icon("Menu", 21);
+  }
+
+  function renderMobileMenu() {
+    var T = t();
+    var el = $("#mobile-menu");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "mobile-menu";
+      el.id = "mobile-menu";
+      $(".site-header").insertAdjacentElement("afterend", el);
+    }
+    el.innerHTML =
+      '<nav aria-label="' + esc(T.nav.primary) + '">' +
+      navItems().map(function (item, i) {
+        return '<a href="#' + item.id + '" style="--i: ' + i + '"><span class="mobile-index">0' + (i + 1) + "</span>" +
+          esc(item.label) + icon("ArrowUpRight", 20, { hidden: true }) + "</a>";
+      }).join("") +
+      "</nav>" +
+      '<div class="mobile-menu-actions">' +
+      '<button type="button" class="btn btn-primary" data-action="reserve">' + esc(T.nav.reserve) + icon("ArrowRight", 17, { hidden: true }) + "</button>" +
+      '<button type="button" class="btn btn-outline" data-action="settings">' + icon("Settings", 17, { hidden: true }) + esc(T.nav.settings) + "</button>" +
+      "</div>" +
+      '<p class="mobile-menu-note">' + icon("Gift", 15, { hidden: true }) + esc(T.hero.cardText) + "</p>";
+  }
+
+  function openMobileMenu() {
+    state.mobileMenu = true;
+    renderMobileMenu();
+    updateMenuToggle();
+    syncLayers();
+  }
+
+  function closeMobileMenu() {
+    if (!state.mobileMenu) return;
+    state.mobileMenu = false;
+    var el = $("#mobile-menu");
+    if (el) el.remove();
+    updateMenuToggle();
+    syncLayers();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Overlays (search / settings / reserve / menu)                      */
+  /* ------------------------------------------------------------------ */
+
+  var overlayEl = null;
+  var search = { query: "", active: 0 };
+  var reserve = null;
+
+  function newReserveState() {
+    return { want: 0, guests: 2, when: 1, name: "", email: "", order: "", sent: false };
+  }
+
+  function openOverlay(name) {
+    closeMobileMenu();
+    state.overlay = name;
+    if (name === "search") search = { query: "", active: 0 };
+    if (name === "reserve") reserve = newReserveState();
+    renderOverlay(true);
+    syncLayers();
+  }
+
+  function closeOverlay() {
+    state.overlay = null;
+    if (overlayEl) { overlayEl.remove(); overlayEl = null; }
+    syncLayers();
+  }
+
+  function renderOverlay(focus) {
+    if (overlayEl) overlayEl.remove();
+    var html = "";
+    if (state.overlay === "search") html = searchHTML();
+    else if (state.overlay === "settings") html = settingsHTML();
+    else if (state.overlay === "reserve") html = reserveHTML();
+    else if (state.overlay === "menu") html = menuHTML();
+    var wrap = document.createElement("div");
+    wrap.innerHTML = html;
+    overlayEl = wrap.firstElementChild;
+    // click on the dark backdrop closes the pop-up
+    overlayEl.addEventListener("mousedown", function (e) { if (e.target === overlayEl) closeOverlay(); });
+    $(".app").appendChild(overlayEl);
+    if (state.overlay === "search") bindSearch(focus);
+    else if (state.overlay === "settings") bindSettings(focus);
+    else if (state.overlay === "reserve") bindReserve(focus);
+    else if (state.overlay === "menu") bindMenu(focus);
+  }
+
+  /* ---------- Search ---------- */
+
+  function searchIndex() {
+    var p = t();
+    var gallery = GALLERY_ORDER.map(function (id) {
+      return p.gallery.items.filter(function (g) { return g.id === id; })[0];
+    }).filter(Boolean);
+    var s = p.search;
+    var list = [
+      { id: "section-maison", kind: "section", typeKey: "typeSection", title: p.nav.maison, subtitle: p.story.title, text: p.story.p1 + " " + p.story.p2, action: "section", target: "maison" },
+      { id: "section-experience", kind: "section", typeKey: "typeSection", title: p.nav.experience, subtitle: p.experience.title,
+        text: p.experience.intro + " " + p.experience.items.map(function (x) { return x.title + " " + x.text; }).join(" ") + " " + p.experience.ritual.title + " " +
+          p.experience.ritual.steps.map(function (x) { return x.title + " " + x.text; }).join(" "),
+        action: "section", target: "experience" },
+    ];
+    p.experience.items.forEach(function (x) {
+      list.push({ id: "exp-" + x.id, kind: "experience", typeKey: "typeExperience", title: x.title, subtitle: p.experience.title, text: x.text, action: "section", target: "experience" });
+    });
+    p.menu.categories.forEach(function (c, i) {
+      list.push({ id: "menu-" + c.id, kind: "menu", typeKey: "typeMenu", title: p.menu.title + " · " + c.label, subtitle: c.text,
+        text: c.keywords + " " + p.menu.subtitle + " " + p.menu.emptyTitle, action: "menu", target: "menu", index: i });
+    });
+    list.push({ id: "section-galerie", kind: "section", typeKey: "typeSection", title: p.nav.galerie, subtitle: p.gallery.title,
+      text: p.gallery.intro + " " + p.gallery.items.map(function (x) { return x.title + " " + x.subtitle; }).join(" "), action: "section", target: "galerie" });
+    gallery.forEach(function (g, i) {
+      list.push({ id: "gal-" + g.id, kind: "gallery", typeKey: "typeGallery", title: g.title, subtitle: g.subtitle, text: p.gallery.title, action: "gallery", target: "galerie", index: i });
+    });
+    list.push({ id: "section-faq", kind: "section", typeKey: "typeSection", title: p.nav.faq, subtitle: p.faq.title,
+      text: p.faq.intro + " " + p.faq.items.map(function (x) { return x.q + " " + x.a; }).join(" "), action: "section", target: "faq" });
+    p.faq.items.forEach(function (x) {
+      list.push({ id: "faq-" + x.id, kind: "faq", typeKey: "typeFaq", title: x.q, subtitle: p.nav.faq, text: x.a, action: "faq", target: x.id });
+    });
+    list.push({ id: "section-trouver", kind: "section", typeKey: "typeSection", title: p.nav.trouver, subtitle: p.find.title,
+      text: p.find.text + " " + p.find.addressLabel + " " + p.find.addressValue + " " + p.find.hoursLabel + " " + p.find.hoursValue, action: "section", target: "trouver" });
+    list.push({ id: "action-reserve", kind: "action", typeKey: "typeAction", title: s.actionReserve, subtitle: s.actionReserveSub,
+      text: p.reserve.eyebrow + " " + p.reserve.notice + " " + p.reserve.title + " book booking reserve reservation réserver réservation rezerwacja rezerwacje rezerwuj zarezerwuj",
+      action: "reserve", target: "reserve" });
+    list.push({ id: "action-settings", kind: "action", typeKey: "typeAction", title: s.actionSettings, subtitle: s.actionSettingsSub,
+      text: "langue language jezyk francais english polski ustawienia settings reglages", action: "settings", target: "settings" });
+    return list;
+  }
+
+  function score(entry, words) {
+    var title = normalize(entry.title), sub = normalize(entry.subtitle || ""), text = normalize(entry.text || "");
+    var all = title + " " + sub + " " + text;
+    if (!words.every(function (w) { return all.indexOf(w) !== -1; })) return -1;
+    var sc = 0;
+    words.forEach(function (w) {
+      if (title.indexOf(w) === 0) sc += 7; else if (title.indexOf(w) !== -1) sc += 4;
+      if (sub.indexOf(w) !== -1) sc += 2;
+      if (text.indexOf(w) !== -1) sc += 1;
+    });
+    return sc;
+  }
+
+  function searchResults() {
+    var index = searchIndex();
+    var q = search.query.trim();
+    if (!q) {
+      return index.filter(function (e) {
+        return e.kind === "section" || (e.kind === "action" && (e.action === "reserve" || e.action === "settings"));
+      });
+    }
+    var words = normalize(q).split(/\s+/).filter(Boolean);
+    return index.map(function (e) { return { entry: e, score: score(e, words) }; })
+      .filter(function (x) { return x.score >= 0; })
+      .sort(function (a, b) { return b.score - a.score; })
+      .slice(0, 8)
+      .map(function (x) { return x.entry; });
+  }
+
+  function resultIcon(e) {
+    if (e.action === "reserve") return icon("Gift", 18);
+    if (e.action === "settings") return icon("Settings", 18);
+    if (e.kind === "menu") return icon("CupSoda", 18);
+    if (e.kind === "experience") return icon("Croissant", 18);
+    if (e.kind === "gallery") return icon("Image", 18);
+    if (e.kind === "faq") return icon("FileText", 18);
+    return icon("Layers", 18);
+  }
+
+  function resultsListHTML(list, label) {
+    var T = t();
+    return '<div id="search-results" role="listbox" aria-label="' + esc(label) + '">' +
+      list.map(function (e, i) {
+        var on = i === search.active;
+        return '<button id="search-opt-' + e.id + '" type="button" role="option" aria-selected="' + on +
+          '" class="search-result' + (on ? " is-active" : "") + '" data-index="' + i + '">' +
+          '<span class="search-result-icon">' + resultIcon(e) + "</span>" +
+          '<span class="search-result-text"><strong>' + esc(e.title) + "</strong><span>" + esc(e.subtitle) + "</span></span>" +
+          '<span class="search-result-type">' + esc(T.search[e.typeKey]) + "</span>" +
+          icon("ArrowRight", 16, { className: "search-result-arrow" }) + "</button>";
+      }).join("") + "</div>";
+  }
+
+  function chipsHTML(list) {
+    return '<div class="chips">' + list.map(function (s) {
+      return '<button type="button" class="chip" data-suggest="' + esc(s) + '">' + esc(s) + "</button>";
+    }).join("") + "</div>";
+  }
+
+  function searchBodyHTML() {
+    var T = t();
+    var q = search.query.trim();
+    var list = searchResults();
+    if (!q) {
+      return '<div class="search-suggest"><span>' + esc(T.search.suggestionsTitle) + "</span>" + chipsHTML(T.search.suggestions) + "</div>" +
+        '<p class="search-group-label">' + esc(T.search.browseTitle) + "</p>" + resultsListHTML(list, T.search.browseTitle);
+    }
+    if (list.length) {
+      return '<p class="search-group-label" aria-live="polite">' + esc(resultsLabel(list.length, state.lang)) + "</p>" +
+        resultsListHTML(list, T.search.title);
+    }
+    return '<div class="search-empty" role="status"><span class="search-empty-icon">' + icon("Search", 24) + "</span>" +
+      '<p class="search-empty-title">' + esc(T.search.noResults.replace("{query}", q)) + "</p>" +
+      "<p>" + esc(T.search.noResultsHint) + "</p>" + chipsHTML(T.search.suggestions) + "</div>";
+  }
+
+  function searchHTML() {
+    var T = t();
+    return '<div class="modal-backdrop search-backdrop"><div class="search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title">' +
+      '<div class="search-top">' + icon("Search", 21, { hidden: true }) +
+      '<h2 id="search-title" class="sr-only">' + esc(T.search.title) + "</h2>" +
+      '<input class="search-input" type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" placeholder="' +
+      esc(T.search.placeholder) + '" value="' + esc(search.query) + '" autocomplete="off" spellcheck="false">' +
+      '<button type="button" class="key-btn" aria-label="' + esc(T.search.close) + '" data-close><span class="key-cap key-label">ESC</span>' +
+      icon("X", 18, { className: "key-x", hidden: true }) + "</button></div>" +
+      '<div class="search-body">' + searchBodyHTML() + "</div>" +
+      '<div class="search-foot" aria-hidden="true"><span>' + icon("ArrowUp", 13) + icon("ArrowDown", 13) + esc(T.search.hintNavigate) + "</span>" +
+      "<span>" + icon("CornerDownLeft", 13) + esc(T.search.hintEnter) + "</span>" +
+      '<span><span class="key-cap">ESC</span>' + esc(T.search.hintClose) + "</span></div></div></div>";
+  }
+
+  function refreshSearch() {
+    var body = $(".search-body", overlayEl);
+    body.innerHTML = searchBodyHTML();
+    var list = searchResults();
+    var input = $(".search-input", overlayEl);
+    if (list[search.active]) input.setAttribute("aria-activedescendant", "search-opt-" + list[search.active].id);
+    else input.removeAttribute("aria-activedescendant");
+  }
+
+  function setActive(i) {
+    search.active = i;
+    $$(".search-result", overlayEl).forEach(function (b, j) {
+      b.classList.toggle("is-active", j === i);
+      b.setAttribute("aria-selected", j === i ? "true" : "false");
+    });
+    var list = searchResults();
+    if (list[i]) $(".search-input", overlayEl).setAttribute("aria-activedescendant", "search-opt-" + list[i].id);
+  }
+
+  function bindSearch(focus) {
+    var input = $(".search-input", overlayEl);
+    if (focus) input.focus();
+    refreshSearch();
+    $(".search-dialog", overlayEl).addEventListener("mousedown", function (e) { e.stopPropagation(); });
+    input.addEventListener("input", function () {
+      search.query = input.value;
+      search.active = 0;
+      refreshSearch();
+    });
+    input.addEventListener("keydown", function (e) {
+      var list = searchResults();
+      if (!list.length) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); setActive((search.active + 1) % list.length); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setActive((search.active - 1 + list.length) % list.length); }
+      else if (e.key === "Enter") { e.preventDefault(); if (list[search.active]) selectResult(list[search.active]); }
+    });
+    overlayEl.addEventListener("click", function (e) {
+      if (e.target.closest("[data-close]")) { closeOverlay(); return; }
+      var chip = e.target.closest("[data-suggest]");
+      if (chip) {
+        search.query = chip.getAttribute("data-suggest");
+        search.active = 0;
+        input.value = search.query;
+        refreshSearch();
+        input.focus();
+        return;
+      }
+      var res = e.target.closest(".search-result");
+      if (res) selectResult(searchResults()[+res.getAttribute("data-index")]);
+    });
+    overlayEl.addEventListener("mouseover", function (e) {
+      var res = e.target.closest(".search-result");
+      if (res) setActive(+res.getAttribute("data-index"));
+    });
+  }
+
+  function selectResult(e) {
+    if (!e) return;
+    if (e.action === "reserve") { openOverlay("reserve"); return; }
+    if (e.action === "settings") { openOverlay("settings"); return; }
+    if (e.action === "menu") { state.menuTab = e.index || 0; openOverlay("menu"); return; }
+    closeOverlay();
+    if (e.action === "faq") {
+      setFaq(e.target);
+      setTimeout(function () { scrollToId("faq"); }, 90);
+    } else if (e.action === "gallery") {
+      setTimeout(function () { scrollToId("galerie"); openLightbox(e.index); }, 90);
+    } else {
+      setTimeout(function () { scrollToId(e.target); }, 90);
+    }
+  }
+
+  /* ---------- Settings ---------- */
+
+  function settingsHTML() {
+    var T = t();
+    return '<div class="modal-backdrop drawer-backdrop"><aside tabindex="-1" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">' +
+      '<div class="settings-head"><div>' + eyebrow(T.nav.settings) +
+      '<h2 id="settings-title">' + esc(T.settings.title) + "</h2>" +
+      '<p class="settings-subtitle">' + esc(T.settings.subtitle) + "</p></div>" +
+      '<button type="button" class="icon-btn" aria-label="' + esc(T.settings.close) + '" data-close>' + icon("X", 20) + "</button></div>" +
+      '<div class="settings-body">' +
+      '<section class="settings-group" aria-labelledby="settings-lang-title"><div class="settings-group-head"><span class="settings-group-icon">' + icon("Languages", 18) + "</span>" +
+      '<div><h3 id="settings-lang-title">' + esc(T.settings.languageTitle) + "</h3><p>" + esc(T.settings.languageText) + "</p></div></div>" +
+      '<div class="lang-list">' + LANGS.map(function (l) {
+        var on = l.code === state.lang;
+        return '<button type="button" class="lang-option' + (on ? " is-selected" : "") + '" aria-pressed="' + on + '" data-lang="' + l.code + '">' +
+          flag(l.code) + '<span class="lang-name">' + l.name + '</span><span class="lang-code">' + l.short + "</span>" +
+          '<span class="lang-radio' + (on ? " is-selected" : "") + '" aria-hidden="true">' + (on ? icon("Check", 14, { strokeWidth: 3 }) : "") + "</span></button>";
+      }).join("") + "</div>" +
+      '<p class="settings-saved">' + icon("Check", 13, { hidden: true }) + esc(T.settings.saved) + "</p></section>" +
+      '<section class="settings-group" aria-labelledby="settings-comfort-title"><div class="settings-group-head"><span class="settings-group-icon">' + icon("Sparkles", 18) + "</span>" +
+      '<div><h3 id="settings-comfort-title">' + esc(T.settings.comfortTitle) + "</h3><p>" + esc(T.settings.reduceMotionText) + "</p></div></div>" +
+      '<button type="button" role="switch" aria-checked="' + state.reduceMotion + '" class="switch-row" data-motion><span class="switch-label">' + esc(T.settings.reduceMotion) +
+      '</span><span class="switch' + (state.reduceMotion ? " is-on" : "") + '" aria-hidden="true"><span class="switch-thumb"></span></span></button></section>' +
+      '<div class="settings-preview"><span class="settings-preview-icon">' + icon("Info", 18) + "</span><div><h3>" + esc(T.settings.previewTitle) + "</h3><p>" +
+      esc(T.settings.previewText) + "</p></div></div></div></aside></div>";
+  }
+
+  function bindSettings(focus) {
+    var panel = $(".settings-panel", overlayEl);
+    if (focus) panel.focus();
+    panel.addEventListener("mousedown", function (e) { e.stopPropagation(); });
+    overlayEl.addEventListener("click", function (e) {
+      if (e.target.closest("[data-close]")) { closeOverlay(); return; }
+      var lang = e.target.closest("[data-lang]");
+      if (lang) { setLang(lang.getAttribute("data-lang")); $(".settings-panel", overlayEl).focus(); return; }
+      if (e.target.closest("[data-motion]")) {
+        setReduceMotion(!state.reduceMotion);
+        var sw = $("[data-motion]", overlayEl);
+        sw.setAttribute("aria-checked", state.reduceMotion ? "true" : "false");
+        $(".switch", sw).classList.toggle("is-on", state.reduceMotion);
+      }
+    });
+  }
+
+  /* ---------- Reservation form ---------- */
+
+  function reserveFormHTML() {
+    var T = t();
+    var r = reserve;
+    var wantIcons = ["Croissant", "CupSoda", "Sparkles"];
+    var opt = " <em>" + esc(T.reserve.optionalLabel) + "</em>";
+    return eyebrow(T.reserve.eyebrow, "reserve-eyebrow") +
+      '<h2 id="reserve-title" class="reserve-title">' + esc(T.reserve.title) + "</h2>" +
+      '<div class="reserve-notice" role="note"><span>' + icon("Info", 17) + "</span><p>" + esc(T.reserve.notice) + "</p></div>" +
+      '<form class="reserve-form" novalidate>' +
+      '<fieldset class="field"><legend class="field-label">' + esc(T.reserve.wantLabel) + '</legend><div class="segmented">' +
+      T.reserve.wants.map(function (w, i) {
+        return '<button type="button" class="segment' + (r.want === i ? " is-active" : "") + '" aria-pressed="' + (r.want === i) + '" data-want="' + i + '">' +
+          icon(wantIcons[i], 17, { hidden: true }) + "<span>" + esc(w) + "</span></button>";
+      }).join("") + "</div></fieldset>" +
+      '<div class="field-row"><div class="field"><span class="field-label" id="guests-label">' + esc(T.reserve.peopleLabel) + "</span>" +
+      '<div class="stepper" role="group" aria-labelledby="guests-label">' +
+      '<button type="button" data-step="-1" aria-label="' + esc(T.reserve.decrease) + '"' + (r.guests <= 1 ? " disabled" : "") + ">" + icon("Minus", 16) + "</button>" +
+      '<output aria-live="polite">' + esc(guestsLabel(r.guests, state.lang)) + "</output>" +
+      '<button type="button" data-step="1" aria-label="' + esc(T.reserve.increase) + '"' + (r.guests >= 8 ? " disabled" : "") + ">" + icon("Plus", 16) + "</button>" +
+      "</div></div>" +
+      '<div class="field"><span class="field-label">' + esc(T.reserve.whenLabel) + '</span><div class="chips">' +
+      T.reserve.when.map(function (w, i) {
+        return '<button type="button" class="chip' + (r.when === i ? " is-active" : "") + '" aria-pressed="' + (r.when === i) + '" data-when="' + i + '">' + esc(w) + "</button>";
+      }).join("") + "</div></div></div>" +
+      '<label class="field"><span class="field-label">' + esc(T.reserve.orderLabel) + opt + "</span>" +
+      '<textarea name="order" placeholder="' + esc(T.reserve.orderPlaceholder) + '" rows="2">' + esc(r.order) + "</textarea></label>" +
+      '<div class="field-row"><label class="field"><span class="field-label">' + esc(T.reserve.nameLabel) + opt + "</span>" +
+      '<input type="text" name="name" value="' + esc(r.name) + '" placeholder="' + esc(T.reserve.namePlaceholder) + '" autocomplete="given-name"></label>' +
+      '<label class="field"><span class="field-label">' + esc(T.reserve.emailLabel) + opt + "</span>" +
+      '<input type="email" name="email" value="' + esc(r.email) + '" placeholder="' + esc(T.reserve.emailPlaceholder) + '" autocomplete="email"></label></div>' +
+      '<button type="submit" class="btn btn-primary reserve-submit"><span>' + esc(T.reserve.submit) + "</span>" + icon("ArrowRight", 18, { hidden: true }) + "</button>" +
+      '<p class="reserve-footnote">' + icon("CreditCard", 14, { hidden: true }) + esc(T.reserve.footnote) + "</p></form>";
+  }
+
+  function reserveSentHTML() {
+    var T = t();
+    return '<div class="reserve-soon" role="status" aria-live="polite"><span class="reserve-soon-icon">' + icon("Hourglass", 30) + "</span>" +
+      eyebrow(T.reserve.eyebrow, "reserve-eyebrow") +
+      '<h2 id="reserve-title" class="reserve-title">' + esc(T.reserve.soonTitle) + "</h2>" +
+      '<p class="reserve-soon-text">' + esc(T.reserve.soonText) + "</p>" +
+      '<div class="reserve-soon-actions"><button type="button" class="btn btn-primary" data-back>' + icon("ArrowLeft", 17, { hidden: true }) + esc(T.reserve.back) + "</button>" +
+      '<button type="button" class="btn btn-ghost" data-close>' + esc(T.reserve.close) + "</button></div></div>";
+  }
+
+  function reserveMainHTML() {
+    var T = t();
+    return '<button type="button" class="icon-btn reserve-close" aria-label="' + esc(T.reserve.close) + '" data-close>' + icon("X", 20) + "</button>" +
+      (reserve.sent ? reserveSentHTML() : reserveFormHTML());
+  }
+
+  function reserveHTML() {
+    var T = t();
+    var perkIcons = ["Gift", "CreditCard", "CalendarClock"];
+    return '<div class="modal-backdrop reserve-backdrop"><div class="reserve-dialog" role="dialog" aria-modal="true" aria-labelledby="reserve-title">' +
+      '<aside class="reserve-aside">' + emblem(186, "reserve-emblem") +
+      '<div class="reserve-aside-copy">' + eyebrow(T.reserve.panelCaption) + "<h3>" + esc(T.reserve.leftTitle) + "</h3><p>" + esc(T.reserve.leftText) + "</p></div>" +
+      '<ul class="reserve-perks">' + T.reserve.perks.map(function (p, i) {
+        return "<li><span>" + icon(perkIcons[i], 16) + "</span>" + esc(p) + "</li>";
+      }).join("") + "</ul>" + emblem(270, "reserve-watermark") + "</aside>" +
+      '<div class="reserve-main">' + reserveMainHTML() + "</div></div></div>";
+  }
+
+  function rerenderReserveMain(focusSelector) {
+    var main = $(".reserve-main", overlayEl);
+    main.innerHTML = reserveMainHTML();
+    var f = focusSelector && $(focusSelector, main);
+    if (f) f.focus();
+  }
+
+  function buildMessage(d) {
+    var clip = function (v, n) { return String(v == null ? "" : v).trim().slice(0, n || 1000); };
+    return [
+      "Nouvelle réservation — Le Premier Goûter",
+      "",
+      "Ce que je veux : " + (clip(d.order) || "—"),
+      "Envie : " + (clip(d.want, 200) || "—"),
+      "Personnes : " + (clip(d.guests, 100) || "—"),
+      "Quand : " + (clip(d.when, 100) || "—"),
+      "Prénom : " + (clip(d.name, 200) || "—"),
+      "E-mail : " + (clip(d.email, 200) || "—"),
+      "Langue : " + (clip(d.lang, 8) || "—"),
+      "",
+      "Envoyé depuis " + location.href,
+    ].join("\n");
+  }
+
+  // Posts the reservation to the Google Form through a hidden iframe
+  function sendToGoogleForm(d) {
+    var message = buildMessage(d);
+    var name = "gf_" + Date.now();
+    var iframe = document.createElement("iframe");
+    iframe.name = name;
+    iframe.style.display = "none";
+    document.body.appendChild(iframe);
+    var form = document.createElement("form");
+    form.method = "POST";
+    form.action = FORM_URL;
+    form.target = name;
+    function add(k, v) {
+      var i = document.createElement("input");
+      i.type = "hidden"; i.name = k; i.value = v;
+      form.appendChild(i);
+    }
+    add(FORM_ENTRY_ALL, FORM_OTHER);
+    add(FORM_ENTRY_ALL + ".other_option_response", message);
+    // Drinks-only entry: skipped when the craving is "something to bite"
+    if (!/croquer|bite|schru/i.test(String(d.want || ""))) {
+      add(FORM_ENTRY_DRINKS, FORM_OTHER);
+      add(FORM_ENTRY_DRINKS + ".other_option_response", message);
+    }
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(function () {
+      try { form.remove(); } catch (e) {}
+      try { iframe.remove(); } catch (e) {}
+    }, 2000);
+  }
+
+  function bindReserve(focus) {
+    if (focus) $(".reserve-close", overlayEl).focus();
+    $(".reserve-dialog", overlayEl).addEventListener("mousedown", function (e) { e.stopPropagation(); });
+    overlayEl.addEventListener("input", function (e) {
+      var n = e.target.name;
+      if (n === "order" || n === "name" || n === "email") reserve[n] = e.target.value;
+    });
+    overlayEl.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var T = t();
+      sendToGoogleForm({
+        order: reserve.order,
+        want: T.reserve.wants[reserve.want],
+        guests: guestsLabel(reserve.guests, state.lang),
+        when: T.reserve.when[reserve.when],
+        name: reserve.name,
+        email: reserve.email,
+        lang: state.lang,
+      });
+      reserve.sent = true;
+      rerenderReserveMain();
+    });
+    overlayEl.addEventListener("click", function (e) {
+      var b;
+      if (e.target.closest("[data-close]")) { closeOverlay(); return; }
+      if (e.target.closest("[data-back]")) { reserve.sent = false; rerenderReserveMain(); return; }
+      if ((b = e.target.closest("[data-want]"))) {
+        reserve.want = +b.getAttribute("data-want");
+        rerenderReserveMain('[data-want="' + reserve.want + '"]');
+        return;
+      }
+      if ((b = e.target.closest("[data-when]"))) {
+        reserve.when = +b.getAttribute("data-when");
+        rerenderReserveMain('[data-when="' + reserve.when + '"]');
+        return;
+      }
+      if ((b = e.target.closest("[data-step]"))) {
+        var step = +b.getAttribute("data-step");
+        reserve.guests = Math.min(8, Math.max(1, reserve.guests + step));
+        var sel = '[data-step="' + step + '"]';
+        rerenderReserveMain(sel);
+        var again = $(sel, overlayEl);
+        if (again && again.disabled) $('[data-step="' + -step + '"]', overlayEl).focus();
+      }
+    });
+  }
+
+  /* ---------- Menu ("La carte") ---------- */
+
+  function menuBodyHTML() {
+    var T = t();
+    var cats = T.menu.categories;
+    var i = state.menuTab >= 0 && state.menuTab < cats.length ? state.menuTab : 0;
+    var cat = cats[i];
+    var items = cat.items || [];
+    var html = '<div class="menu-category"><span class="menu-category-icon">' + icon(MENU_ICONS[i] || "Croissant", 22, { hidden: true }) + "</span>" +
+      "<div><h3>" + esc(cat.label) + "</h3><p>" + esc(cat.text) + "</p></div></div>";
+    if (items.length) {
+      html += '<ul class="menu-list">' + items.map(function (it) {
+        return '<li class="menu-item"><span class="menu-item-name">' + esc(it.name) +
+          (it.age ? '<span class="menu-item-age" title="' + esc(T.menu.ageNote) + '">+18</span>' : "") +
+          '</span><span class="menu-item-tag">' + esc(T.menu.freeTag) + "</span></li>";
+      }).join("") + "</ul>";
+    } else {
+      html += '<ul class="menu-placeholder" aria-hidden="true">' + [0, 1, 2, 3].map(function () {
+        return '<li><span class="menu-placeholder-dot"></span><span class="menu-placeholder-line"></span><span class="menu-placeholder-tag"></span></li>';
+      }).join("") + "</ul>" +
+        '<div class="menu-empty" role="status"><span class="menu-empty-icon">' + icon("Hourglass", 20, { hidden: true }) + "</span>" +
+        "<div><strong>" + esc(T.menu.emptyTitle) + "</strong><p>" + esc(T.menu.emptyText) + "</p></div></div>";
+    }
+    if (items.some(function (it) { return it.age; })) {
+      html += '<p class="menu-age-note"><span class="menu-item-age">+18</span>' + esc(T.menu.ageNote) + "</p>";
+    }
+    return html;
+  }
+
+  function menuTabsHTML() {
+    var T = t();
+    return T.menu.categories.map(function (c, i) {
+      var on = i === state.menuTab;
+      return '<button type="button" role="tab" id="menu-tab-' + c.id + '" aria-selected="' + on + '" aria-controls="menu-panel" tabindex="' + (on ? 0 : -1) +
+        '" class="menu-tab' + (on ? " is-active" : "") + '" data-tab="' + i + '">' + icon(MENU_ICONS[i] || "Croissant", 17, { hidden: true }) +
+        "<span>" + esc(c.label) + "</span></button>";
+    }).join("");
+  }
+
+  function menuHTML() {
+    var T = t();
+    var cat = T.menu.categories[state.menuTab] || T.menu.categories[0];
+    return '<div class="modal-backdrop menu-backdrop"><div tabindex="-1" class="menu-dialog" role="dialog" aria-modal="true" aria-labelledby="menu-title">' +
+      '<div class="menu-head"><div>' + eyebrow(T.menu.eyebrow) + '<h2 id="menu-title">' + esc(T.menu.title) + "</h2>" +
+      '<p class="menu-subtitle">' + esc(T.menu.subtitle) + "</p></div>" +
+      '<button type="button" class="icon-btn" aria-label="' + esc(T.menu.close) + '" data-close>' + icon("X", 20) + "</button></div>" +
+      '<div class="menu-tabs" role="tablist" aria-label="' + esc(T.menu.tabsLabel) + '">' + menuTabsHTML() + "</div>" +
+      '<div class="menu-body" id="menu-panel" role="tabpanel" aria-labelledby="menu-tab-' + cat.id + '">' + menuBodyHTML() + "</div>" +
+      '<div class="menu-foot">' + icon("Gift", 15, { hidden: true }) + "<span>" + esc(T.menu.note) + "</span></div></div></div>";
+  }
+
+  function setMenuTab(i, focus) {
+    state.menuTab = i;
+    var cat = t().menu.categories[i];
+    $(".menu-tabs", overlayEl).innerHTML = menuTabsHTML();
+    var body = $(".menu-body", overlayEl);
+    body.innerHTML = menuBodyHTML();
+    body.setAttribute("aria-labelledby", "menu-tab-" + cat.id);
+    if (focus) $('[data-tab="' + i + '"]', overlayEl).focus();
+  }
+
+  function bindMenu(focus) {
+    var dialog = $(".menu-dialog", overlayEl);
+    if (focus) dialog.focus();
+    dialog.addEventListener("mousedown", function (e) { e.stopPropagation(); });
+    overlayEl.addEventListener("click", function (e) {
+      if (e.target.closest("[data-close]")) { closeOverlay(); return; }
+      var tab = e.target.closest("[data-tab]");
+      if (tab) setMenuTab(+tab.getAttribute("data-tab"), true);
+    });
+    overlayEl.addEventListener("keydown", function (e) {
+      var tab = e.target.closest("[data-tab]");
+      if (!tab || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+      e.preventDefault();
+      var n = t().menu.categories.length;
+      var i = +tab.getAttribute("data-tab");
+      setMenuTab((i + (e.key === "ArrowRight" ? 1 : -1) + n) % n, true);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Lightbox                                                           */
+  /* ------------------------------------------------------------------ */
+
+  var lightboxEl = null;
+
+  function galleryItems() {
+    var items = t().gallery.items;
+    return GALLERY_ORDER.map(function (id) {
+      return items.filter(function (g) { return g.id === id; })[0];
+    }).filter(Boolean);
+  }
+
+  function renderLightbox(focus) {
+    var T = t();
+    var items = galleryItems();
+    var n = items.length;
+    var i = ((state.lightbox % n) + n) % n;
+    var item = items[i];
+    if (lightboxEl) lightboxEl.remove();
+    var wrap = document.createElement("div");
+    wrap.innerHTML = '<div class="lightbox" role="dialog" aria-modal="true" aria-label="' + esc(item.title) + '">' +
+      '<div class="lightbox-top"><span class="lightbox-counter">' + pad2(i + 1) + " / " + pad2(n) + "</span>" +
+      '<button type="button" class="lightbox-btn" aria-label="' + esc(T.gallery.close) + '" data-close>' + icon("X", 22) + "</button></div>" +
+      '<button type="button" class="lightbox-nav lightbox-prev" aria-label="' + esc(T.gallery.prev) + '" data-prev>' + icon("ChevronLeft", 28) + "</button>" +
+      '<figure class="lightbox-figure"><img src="' + GALLERY_IMAGES[item.id] + '" alt="' + esc(item.alt) + '">' +
+      '<figcaption><span class="lightbox-caption-index">' + pad2(i + 1) + "</span>" +
+      '<div class="lightbox-caption"><strong>' + esc(item.title) + "</strong><span>" + esc(item.subtitle) + "</span></div></figcaption></figure>" +
+      '<button type="button" class="lightbox-nav lightbox-next" aria-label="' + esc(T.gallery.next) + '" data-next>' + icon("ChevronRight", 28) + "</button></div>";
+    lightboxEl = wrap.firstElementChild;
+    lightboxEl.addEventListener("mousedown", function (e) { if (e.target === lightboxEl) closeLightbox(); });
+    lightboxEl.addEventListener("click", function (e) {
+      if (e.target.closest("[data-close]")) closeLightbox();
+      else if (e.target.closest("[data-prev]")) stepLightbox(-1);
+      else if (e.target.closest("[data-next]")) stepLightbox(1);
+    });
+    $(".app").appendChild(lightboxEl);
+    if (focus) $("[data-close]", lightboxEl).focus();
+  }
+
+  function openLightbox(i) {
+    state.lightbox = i;
+    renderLightbox(true);
+    syncLayers();
+  }
+
+  function stepLightbox(d) {
+    var n = GALLERY_ORDER.length;
+    state.lightbox = (state.lightbox + d + n) % n;
+    var focused = document.activeElement;
+    var key = focused && lightboxEl && lightboxEl.contains(focused)
+      ? (focused.hasAttribute("data-prev") ? "[data-prev]" : focused.hasAttribute("data-next") ? "[data-next]" : "[data-close]")
+      : "[data-close]";
+    renderLightbox(false);
+    $(key, lightboxEl).focus();
+  }
+
+  function closeLightbox() {
+    state.lightbox = null;
+    if (lightboxEl) { lightboxEl.remove(); lightboxEl = null; }
+    syncLayers();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* FAQ accordion                                                      */
+  /* ------------------------------------------------------------------ */
+
+  function setFaq(id) {
+    state.faq = id;
+    $$(".faq-item").forEach(function (item) {
+      var open = item.getAttribute("data-faq") === id;
+      item.classList.toggle("is-open", open);
+      $("button", item).setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Global events                                                      */
+  /* ------------------------------------------------------------------ */
+
+  document.addEventListener("click", function (e) {
+    // Elements inside pop-ups handle their own clicks
+    if ((overlayEl && overlayEl.contains(e.target)) || (lightboxEl && lightboxEl.contains(e.target))) return;
+
+    var el = e.target.closest("[data-action]");
+    if (el) {
+      var a = el.getAttribute("data-action");
+      e.preventDefault();
+      if (a === "top") scrollTop();
+      else if (a === "toggle-menu") { if (state.mobileMenu) closeMobileMenu(); else openMobileMenu(); }
+      else openOverlay(a); // reserve / search / settings
+      return;
+    }
+
+    var lang = e.target.closest(".footer-langs [data-lang]");
+    if (lang) { setLang(lang.getAttribute("data-lang")); return; }
+
+    var card = e.target.closest("[data-menu-index]");
+    if (card) { state.menuTab = +card.getAttribute("data-menu-index"); openOverlay("menu"); return; }
+
+    var photo = e.target.closest("[data-gallery-index]");
+    if (photo) { openLightbox(+photo.getAttribute("data-gallery-index")); return; }
+
+    var faqBtn = e.target.closest(".faq-item h3 button");
+    if (faqBtn) {
+      var id = faqBtn.closest(".faq-item").getAttribute("data-faq");
+      setFaq(state.faq === id ? null : id);
+      return;
+    }
+
+    // In-page links (navigation menus, "Découvrir la maison", footer)
+    var link = e.target.closest('a[href^="#"]');
+    if (link && !link.classList.contains("skip-link")) {
+      var target = link.getAttribute("href").slice(1);
+      if (!document.getElementById(target)) return;
+      e.preventDefault();
+      var wasOpen = state.mobileMenu;
+      closeMobileMenu();
+      setTimeout(function () { scrollToId(target); }, wasOpen ? 40 : 0);
+    }
+  });
+
+  // Keyboard access for the experience cards (they act as buttons)
+  document.addEventListener("keydown", function (e) {
+    var card = e.target.closest && e.target.closest("[data-menu-index]");
+    if (card && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      state.menuTab = +card.getAttribute("data-menu-index");
+      openOverlay("menu");
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (state.lightbox !== null) { closeLightbox(); return; }
+      if (state.overlay) { closeOverlay(); return; }
+      if (state.mobileMenu) closeMobileMenu();
+      return;
+    }
+    if (state.lightbox !== null) {
+      if (e.key === "ArrowRight") stepLightbox(1);
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      return;
+    }
+    var tg = e.target;
+    var typing = tg instanceof HTMLElement && (["INPUT", "TEXTAREA", "SELECT"].indexOf(tg.tagName) !== -1 || tg.isContentEditable);
+    var cmdK = e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey);
+    if (cmdK || (e.key === "/" && !typing)) {
+      e.preventDefault();
+      openOverlay("search");
+    }
+  });
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+
+  /* ------------------------------------------------------------------ */
+  /* Start                                                              */
+  /* ------------------------------------------------------------------ */
+
+  var ICONS = window.LPG_ICONS;
+  captureFrench();
+  document.documentElement.classList.toggle("reduce-motion", state.reduceMotion);
+  if (state.lang !== "fr") translatePage(state.lang);
+  else translatePage("fr");
+  setupReveal();
+  onScroll();
+})();
