@@ -1,5 +1,7 @@
 # Le Premier Goûter — site (plain HTML)
 
+**To change the website, read [ADMIN-GUIDE.md](ADMIN-GUIDE.md)** (6 simple steps).
+
 The site from https://le-premier-gouter-ysyvqj.freebuff.site/, converted from its React build into
 plain HTML, CSS and JavaScript. You don't need a build step or a framework: open `index.html` in a browser,
 or upload the folder to any static host (GitHub Pages, Netlify, OVH, etc.).
@@ -40,7 +42,7 @@ the new one needs activating the same way.
 
 ## Admin panel
 
-Open `admin.html` (for example `https://plumedeparis.github.io/lepremiergouter2026/admin.html`) and enter the admin code.
+Open `admin.html` (for example `https://plumedeparis.github.io/LePremierGouter2026/admin.html`) and enter the admin code.
 From there you can add or remove products, change any text (FR / EN / PL), replace photos,
 choose which addresses receive the orders, and change the admin code.
 

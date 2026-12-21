@@ -14,7 +14,7 @@
     var m = /^([\w-]+)\.github\.io$/i.exec(location.hostname);
     var first = location.pathname.split("/").filter(Boolean)[0];
     if (m && first && !/\.html$/.test(first)) return { owner: m[1], name: first };
-    return { owner: "plumedeparis", name: "lepremiergouter2026" };
+    return { owner: "PlumedeParis", name: "LePremierGouter2026" };
   })();
   var CONFIG_PATH = "site-config.json";
   var TOKEN_KEY = "lpg-admin-github-token";

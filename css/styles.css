@@ -2268,6 +2268,14 @@ main {
   font-size: 11px;
   color: #f7f1e56b;
 }
+.footer-admin {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer-admin:hover {
+  color: var(--gold-light);
+}
 .footer-top-btn {
   display: inline-flex;
   align-items: center;
