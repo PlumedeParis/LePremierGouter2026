@@ -1219,7 +1219,7 @@ window.LPG_I18N = {
         "clear": "Tout retirer"
       },
       "track": {
-        "received": "Reçue",
+        "received": "Envoyée",
         "preparing": "En préparation",
         "ready": "Prête !",
         "statusTitle": "Suivi de la commande",
@@ -1243,6 +1243,17 @@ window.LPG_I18N = {
         "later": "Plus tard",
         "ios": "Sur iPhone : touchez {share} Partager en bas de l’écran, puis « Sur l’écran d’accueil ».",
         "iosOk": "Compris"
+      },
+      "wait": {
+        "title": "Votre commande a été envoyée",
+        "text": "Merci de patienter sur cette page et de garder cette page ouverte : on vous prévient ici dès qu’elle est prête.",
+        "readyText": "Venez la chercher, bon goûter !",
+        "sending": "Envoi…",
+        "hintreceived": "La maison a bien reçu votre commande.",
+        "hintpreparing": "Votre commande est en préparation…",
+        "hintready": "C’est prêt !",
+        "back": "Revenir au site",
+        "where": "Où en est ma commande"
       }
     },
     "en": {
@@ -1652,7 +1663,7 @@ window.LPG_I18N = {
         "clear": "Clear all"
       },
       "track": {
-        "received": "Received",
+        "received": "Sent",
         "preparing": "Being prepared",
         "ready": "Ready!",
         "statusTitle": "Order tracking",
@@ -1676,6 +1687,17 @@ window.LPG_I18N = {
         "later": "Later",
         "ios": "On iPhone: tap {share} Share at the bottom of the screen, then “Add to Home Screen”.",
         "iosOk": "Got it"
+      },
+      "wait": {
+        "title": "Your order has been sent",
+        "text": "Please wait on this page and keep it open: we will let you know right here as soon as it is ready.",
+        "readyText": "Come and get it, enjoy!",
+        "sending": "Sending…",
+        "hintreceived": "The house has received your order.",
+        "hintpreparing": "Your order is being prepared…",
+        "hintready": "It is ready!",
+        "back": "Back to the site",
+        "where": "Where is my order"
       }
     },
     "pl": {
@@ -2085,7 +2107,7 @@ window.LPG_I18N = {
         "clear": "Usuń wszystko"
       },
       "track": {
-        "received": "Przyjęte",
+        "received": "Wysłane",
         "preparing": "W przygotowaniu",
         "ready": "Gotowe!",
         "statusTitle": "Status zamówienia",
@@ -2109,6 +2131,17 @@ window.LPG_I18N = {
         "later": "Później",
         "ios": "Na iPhonie: dotknij {share} Udostępnij na dole ekranu, a potem „Do ekranu początkowego”.",
         "iosOk": "Rozumiem"
+      },
+      "wait": {
+        "title": "Twoje zamówienie zostało wysłane",
+        "text": "Prosimy poczekać na tej stronie i nie zamykać jej: damy Ci znać tutaj, gdy tylko będzie gotowe.",
+        "readyText": "Zapraszamy po odbiór, smacznego!",
+        "sending": "Wysyłanie…",
+        "hintreceived": "Dom otrzymał Twoje zamówienie.",
+        "hintpreparing": "Twoje zamówienie jest w przygotowaniu…",
+        "hintready": "Gotowe!",
+        "back": "Wróć na stronę",
+        "where": "Gdzie jest moje zamówienie"
       }
     }
   },

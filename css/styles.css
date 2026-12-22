@@ -4703,13 +4703,6 @@ button,
 }
 
 /* ---------- Order tracking ---------- */
-.track-box {
-  margin: 18px 0 4px;
-  padding: 16px 16px 14px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: #fff;
-}
 .track-title {
   margin: 0 0 12px;
   font-size: 11px;
@@ -4786,25 +4779,6 @@ button,
   0% { box-shadow: 0 0 0 0 #d9484366; }
   80%, to { box-shadow: 0 0 0 10px #d9484300; }
 }
-.track-wait {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 14px 0 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--muted-strong);
-}
-.track-wait svg {
-  flex: none;
-  margin-top: 1px;
-  color: var(--gold-dark);
-}
-.track-notif {
-  margin-top: 10px;
-  gap: 6px;
-}
-
 /* Small pill bottom-left: the order's status while browsing */
 .track-pill {
   position: fixed;
@@ -4869,71 +4843,164 @@ button,
   }
 }
 
-/* Centred pop-up (keep the app open / order ready) */
-.lpg-popup-backdrop {
+/* Waiting page: opens when an order is sent, progress line at the bottom */
+.wait-page {
   position: fixed;
   inset: 0;
   z-index: 1200;
   display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: radial-gradient(circle at 50% 0, #f3e3c8 0, transparent 55%), var(--cream);
+  color: var(--navy);
+  outline: none;
+  animation: fadeIn 0.3s ease both;
+}
+.wait-main {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: #0c1326a6;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  animation: fadeIn 0.25s ease both;
-}
-.lpg-popup {
-  width: min(400px, 100%);
-  padding: 28px 24px 22px;
-  border-radius: 26px;
-  background: var(--paper);
-  box-shadow: 0 40px 90px -30px #050a19b3;
-  color: var(--navy);
+  width: min(480px, 100%);
+  margin: 0 auto;
+  padding: calc(36px + env(safe-area-inset-top, 0px)) 24px 28px;
   text-align: center;
-  animation: dialogIn 0.4s var(--ease) both;
 }
-.lpg-popup-icon {
-  display: inline-grid;
+.wait-icon {
+  display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
-  margin-bottom: 14px;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 20px;
   border-radius: 50%;
-  background: var(--cream-2);
-  color: var(--gold-dark);
+  background: var(--navy);
+  color: var(--gold-light);
+  font-size: 36px;
 }
-.lpg-popup-icon.is-ready {
-  font-size: 30px;
+.wait-page.is-ready .wait-icon {
   background: #e4f3ea;
 }
-.lpg-popup h3 {
+.wait-number {
   margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 500;
-  line-height: 1.1;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
 }
-.lpg-popup p {
+.wait-main h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 9vw, 3rem);
+  font-weight: 500;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.wait-text {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.55;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--muted-strong);
+  text-wrap: pretty;
+}
+.wait-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wait-items li {
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--butter);
+  font-size: 13px;
+}
+.wait-main .btn {
+  min-height: 48px;
+  margin-top: 24px;
+}
+.wait-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 20px 0 0;
+  font-size: 13px;
   color: var(--muted-strong);
 }
-.lpg-popup-actions {
-  display: grid;
-  gap: 10px;
-  margin-top: 20px;
-}
-.lpg-popup-actions .btn {
-  width: 100%;
-  min-height: 48px;
-  justify-content: center;
-}
-.lpg-popup .lpg-popup-note {
+.wait-back {
   margin-top: 12px;
-  font-size: 13px;
-  color: var(--navy);
+  padding: 12px;
+  font-size: 13.5px;
+  color: var(--muted-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wait-foot {
+  position: sticky;
+  bottom: 0;
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  border-radius: 26px 26px 0 0;
+  background: var(--paper);
+  box-shadow: 0 -20px 40px -30px #080d1c80;
+  text-align: center;
+}
+.wait-foot .track-steps {
+  max-width: 480px;
+  margin: 0 auto;
+}
+.wait-hint {
+  min-height: 20px;
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  color: var(--muted-strong);
+}
+
+@media (max-height: 700px) {
+  .wait-main {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-bottom: 10px;
+  }
+  .wait-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 10px;
+    font-size: 24px;
+  }
+  .wait-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+  .wait-main h2 {
+    margin-bottom: 8px;
+    font-size: 1.9rem;
+  }
+  .wait-text {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .wait-items {
+    margin-top: 12px;
+  }
+  .wait-main .btn {
+    margin-top: 14px;
+  }
+  .wait-back {
+    margin-top: 2px;
+    padding: 9px;
+  }
+  .wait-foot {
+    padding-top: 14px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .wait-hint {
+    margin-top: 8px;
+  }
 }
 
 /* "Install the app" card */

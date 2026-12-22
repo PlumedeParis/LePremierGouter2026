@@ -385,7 +385,7 @@
   /* ------------------------------------------------------------------ */
 
   function syncLayers() {
-    var anyOpen = !!state.overlay || state.lightbox !== null || state.mobileMenu;
+    var anyOpen = !!state.overlay || state.lightbox !== null || state.mobileMenu || !!waitEl;
     document.body.style.overflow = anyOpen ? "hidden" : "";
     var bar = $(".mobile-bar");
     if (bar) bar.hidden = anyOpen;
@@ -530,7 +530,7 @@
   function newReserveState() {
     var who = {};
     try { who = JSON.parse(localStorage.getItem(CUSTOMER_KEY)) || {}; } catch (e) {}
-    return { cat: 0, guests: 2, when: 0, time: 0, name: who.name || "", email: who.email || "", order: "", sent: false, error: "", receipt: null };
+    return { cat: 0, guests: 2, when: 0, time: 0, name: who.name || "", email: who.email || "", order: "", error: "" };
   }
 
   function openOverlay(name) {
@@ -881,26 +881,10 @@
       '<p class="reserve-footnote">' + icon("CreditCard", 14, { hidden: true }) + esc(T.reserve.footnote) + "</p></form>";
   }
 
-  function reserveSentHTML() {
-    var T = t();
-    var rc = reserve.receipt || { lines: [] };
-    return '<div class="reserve-soon" role="status" aria-live="polite"><span class="reserve-soon-icon">' + icon("Check", 30) + "</span>" +
-      eyebrow(T.reserve.eyebrow, "reserve-eyebrow") +
-      '<h2 id="reserve-title" class="reserve-title">' + esc(T.reserve.soonTitle) + "</h2>" +
-      '<p class="reserve-soon-text">' + esc(T.reserve.soonText) + "</p>" +
-      (rc.topic ? '<div class="track-box" data-track="' + esc(rc.topic) + '">' + trackStepsHTML(rc.topic) + "</div>" : "") +
-      '<div class="receipt"><div class="receipt-head"><span>' + esc(T.reserve.summary) + "</span><strong>" + esc(T.reserve.orderNumber) + " " + esc(rc.number) + "</strong></div>" +
-      (rc.lines.length ? '<ul class="receipt-lines">' + rc.lines.map(function (l) { return "<li><span>" + esc(l.name) + "</span><strong>× " + l.qty + "</strong></li>"; }).join("") + "</ul>" : "") +
-      (rc.note ? '<p class="receipt-note">“' + esc(rc.note) + "”</p>" : "") +
-      '<p class="receipt-meta">' + esc([rc.name, rc.guests, rc.when].filter(Boolean).join(" · ")) + "</p></div>" +
-      '<div class="reserve-soon-actions"><button type="button" class="btn btn-primary" data-back>' + icon("Plus", 17, { hidden: true }) + esc(T.reserve.back) + "</button>" +
-      '<button type="button" class="btn btn-ghost" data-close>' + esc(T.reserve.close) + "</button></div></div>";
-  }
-
   function reserveMainHTML() {
     var T = t();
     return '<button type="button" class="icon-btn reserve-close" aria-label="' + esc(T.reserve.close) + '" data-close>' + icon("X", 20) + "</button>" +
-      (reserve.sent ? reserveSentHTML() : reserveFormHTML());
+      reserveFormHTML();
   }
 
   function reserveHTML() {
@@ -948,9 +932,9 @@
   // E-mails the reservation with Web3Forms (js/mail.js) to the addresses set in the admin panel.
   // Resolves to true if at least one e-mail went out, null if no address has a key.
   var SEND_TEXT = {
-    fr: { sending: "Envoi en cours…", failed: "L’envoi a échoué. Vérifiez votre connexion et réessayez." },
-    en: { sending: "Sending…", failed: "Sending failed. Please check your connection and try again." },
-    pl: { sending: "Wysyłanie…", failed: "Wysyłanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie." },
+    fr: { failed: "L’envoi a échoué. Vérifiez votre connexion et réessayez." },
+    en: { failed: "Sending failed. Please check your connection and try again." },
+    pl: { failed: "Wysyłanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie." },
   };
 
   function sendByEmail(d) {
@@ -1053,42 +1037,39 @@
         email: reserve.email.trim(),
         lang: state.lang,
       };
-      var btn = $(".reserve-submit", overlayEl);
-      var label = btn.innerHTML;
       var texts = SEND_TEXT[state.lang] || SEND_TEXT.fr;
-      var oldError = $(".reserve-error", overlayEl);
-      if (oldError) oldError.remove();
-      btn.disabled = true;
-      btn.innerHTML = "<span>" + esc(texts.sending) + "</span>";
+      var receipt = {
+        number: number,
+        topic: topic,
+        lines: cartLines(),
+        note: reserve.order.trim(),
+        name: order.name,
+        guests: guestsLabel(reserve.guests, state.lang),
+        when: T.reserve.when[reserve.when] + " · " + slots[reserve.time],
+      };
+      var tracking = { topic: topic, number: number, at: Date.now(), status: "received", receipt: receipt };
+      // The waiting page opens at once; the form stays behind it in case the sending fails
+      showWait(tracking, true);
       sendToGoogleForm(order);
       sendByEmail(order).then(function (ok) {
         if (ok === false) {
-          btn.disabled = false;
-          btn.innerHTML = label;
-          btn.insertAdjacentHTML("beforebegin", '<p class="reserve-error" role="alert">' + esc(texts.failed) + "</p>");
+          closeWait();
+          reserve.error = texts.failed;
+          rerenderReserveMain();
+          var retry = $(".reserve-submit", overlayEl);
+          if (retry) retry.focus();
           return;
         }
         try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: order.name, email: order.email })); } catch (er) {}
-        reserve.receipt = {
-          number: order.number,
-          lines: cartLines(),
-          note: reserve.order.trim(),
-          name: order.name,
-          guests: guestsLabel(reserve.guests, state.lang),
-          when: T.reserve.when[reserve.when] + " · " + slots[reserve.time],
-        };
-        reserve.receipt.topic = topic;
-        trackOrder({ topic: topic, number: order.number, at: Date.now(), status: "received", receipt: reserve.receipt });
+        trackOrder(tracking);
         clearCart();
-        reserve.sent = true;
-        rerenderReserveMain();
-        showKeepOpen();
+        closeOverlay();
+        showWait(tracking);
       });
     });
     overlayEl.addEventListener("click", function (e) {
       var b;
       if (e.target.closest("[data-close]")) { closeOverlay(); return; }
-      if (e.target.closest("[data-back]")) { var keep = { name: reserve.name, email: reserve.email }; reserve = newReserveState(); reserve.name = keep.name; reserve.email = keep.email; rerenderReserveMain(); return; }
       if ((b = e.target.closest("[data-qty]"))) {
         var key = b.getAttribute("data-qty"), delta = +b.getAttribute("data-delta");
         setQty(key, qtyOf(key) + delta);
@@ -1154,19 +1135,6 @@
     return new URL("pret.html?o=" + topic + "&n=" + encodeURIComponent(number) + (name ? "&p=" + encodeURIComponent(name) : ""), location.href).href;
   }
 
-  function trackStepsHTML(topic) {
-    var o = findOrder(topic);
-    var cur = STEPS.indexOf(o ? o.status : "ready");
-    var notif = "Notification" in window;
-    return '<p class="track-title">' + esc(tr("statusTitle")) + "</p>" +
-      '<ol class="track-steps">' + STEPS.map(function (st, i) {
-        var cls = i < cur ? "is-done" : i === cur ? "is-current" : "";
-        return '<li class="' + cls + '"><span class="track-dot">' + (i < cur || st === "ready" && i === cur ? icon("Check", 12) : "") + "</span>" + esc(tr(st)) + "</li>";
-      }).join("") + "</ol>" +
-      (cur < 2 ? '<p class="track-wait">' + icon("Smartphone", 15, { hidden: true }) + "<span>" + esc(tr("waiting")) + "</span></p>" +
-        (notif && Notification.permission === "default" ? '<button type="button" class="chip track-notif" data-notif>' + icon("Bell", 14, { hidden: true }) + " " + esc(tr("notifBtn")) + "</button>" : "") : "");
-  }
-
   function parseNtfy(text) {
     try { var d = JSON.parse(text); if (d.event === "message") return String(d.message || "").trim(); } catch (e) {}
     return "";
@@ -1182,7 +1150,7 @@
       chime(true);
       buzz([250, 120, 250, 120, 400]);
       showNotification(tr("readyTitle"), tr("readyText", o.number));
-      showReady(o);
+      showWait(o);
     } else {
       chime(false);
       buzz([150]);
@@ -1231,22 +1199,23 @@
     tracked = tracked.filter(function (o) { return o && o.topic && o.at > dayAgo; });
     saveTracked();
     tracked.forEach(function (o) { listen(o); pollOrder(o); });
-    tracked.forEach(function (o) { if (o.status === "ready") showReady(o); });
+    // Coming back to the site: back to the waiting page, unless the customer chose to leave it
+    var last = tracked[tracked.length - 1];
+    if (last && (last.status === "ready" || !last.left)) showWait(last);
     renderTrackUI();
     requestWake();
   }
 
   // The live parts on screen: the steps in the confirmation, and the small pill when it is closed
   function renderTrackUI() {
-    $$(".track-box[data-track]", overlayEl || document).forEach(function (box) { box.innerHTML = trackStepsHTML(box.getAttribute("data-track")); });
+    if (waitOrder) renderWait();
     renderTrackPill();
     if (!tracked.some(function (o) { return o.status !== "ready"; })) releaseWake();
   }
 
   function renderTrackPill() {
     var o = tracked.slice().reverse()[0];
-    var showing = state.overlay === "reserve" && reserve && reserve.sent && reserve.receipt && o && reserve.receipt.topic === o.topic;
-    if (!o || showing) { if (pillEl) { pillEl.remove(); pillEl = null; } return; }
+    if (!o || waitEl) { if (pillEl) { pillEl.remove(); pillEl = null; } return; }
     if (!pillEl) {
       pillEl = document.createElement("button");
       pillEl.type = "button";
@@ -1254,11 +1223,9 @@
       pillEl.addEventListener("click", function () {
         var last = tracked.slice().reverse()[0];
         if (!last) return;
-        openOverlay("reserve");
-        reserve.sent = true;
-        reserve.receipt = last.receipt;
-        rerenderReserveMain();
-        renderTrackPill();
+        last.left = false;
+        saveTracked();
+        showWait(last);
       });
       $(".app").appendChild(pillEl);
     }
@@ -1267,58 +1234,82 @@
       "<span><strong>" + esc(tr("pill", o.number)) + "</strong>" + esc(tr(o.status)) + "</span>";
   }
 
-  /* Little centred pop-up above everything (keep the app open / order ready) */
-  function popup(html, onClose) {
-    var wrap = document.createElement("div");
-    wrap.className = "lpg-popup-backdrop";
-    wrap.innerHTML = '<div class="lpg-popup" role="dialog" aria-modal="true">' + html + "</div>";
-    function close() { wrap.remove(); document.removeEventListener("keydown", onKey, true); if (onClose) onClose(); }
-    function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
-    document.addEventListener("keydown", onKey, true);
-    wrap.addEventListener("click", function (e) {
-      if (e.target === wrap || e.target.closest("[data-popup-close]")) close();
-      if (e.target.closest("[data-notif]")) askNotifications(wrap);
-    });
-    $(".app").appendChild(wrap);
-    var first = $("button", wrap);
-    if (first) first.focus();
-    return close;
+  /* The waiting page: opens when an order is sent, with the progress line at the bottom */
+  var waitEl = null;
+  var waitOrder = null;
+  var waitSending = false;
+
+  function showWait(o, sending) {
+    waitOrder = o;
+    waitSending = !!sending;
+    if (!waitEl) {
+      waitEl = document.createElement("div");
+      waitEl.className = "wait-page";
+      waitEl.setAttribute("role", "dialog");
+      waitEl.setAttribute("aria-modal", "true");
+      waitEl.setAttribute("aria-labelledby", "wait-title");
+      waitEl.tabIndex = -1;
+      waitEl.addEventListener("click", function (e) {
+        if (e.target.closest("[data-notif]")) askNotifications();
+        else if (e.target.closest("[data-leave]")) leaveWait();
+      });
+      $(".app").appendChild(waitEl);
+    }
+    renderWait();
+    syncLayers();
+    renderTrackPill();
+    waitEl.focus();
   }
 
-  function showKeepOpen() {
-    var notif = "Notification" in window && Notification.permission === "default";
-    popup('<span class="lpg-popup-icon">' + icon("Smartphone", 26) + "</span>" +
-      "<h3>" + esc(tr("keepTitle")) + "</h3><p>" + esc(tr("keepText")) + "</p>" +
-      '<div class="lpg-popup-actions">' +
-      (notif ? '<button type="button" class="btn btn-primary" data-notif>' + icon("Bell", 17, { hidden: true }) + esc(tr("notifBtn")) + "</button>" : "") +
-      '<button type="button" class="btn ' + (notif ? "btn-ghost" : "btn-primary") + '" data-popup-close>' + esc(tr("ok")) + "</button></div>" +
-      '<p class="lpg-popup-note" hidden></p>');
+  function renderWait() {
+    var o = waitOrder, T = t(), W = T.wait, rc = o.receipt || {};
+    var ready = o.status === "ready";
+    var cur = STEPS.indexOf(o.status);
+    var perm = "Notification" in window ? Notification.permission : "none";
+    waitEl.className = "wait-page is-" + o.status + (waitSending ? " is-sending" : "");
+    waitEl.innerHTML = '<div class="wait-main">' +
+      '<span class="wait-icon">' + (ready ? "🎉" : icon(o.status === "preparing" ? "ChefHat" : "Check", 34)) + "</span>" +
+      '<p class="wait-number">' + esc(tr("pill", o.number)) + "</p>" +
+      '<h2 id="wait-title">' + esc(ready ? tr("readyTitle") : W.title) + "</h2>" +
+      '<p class="wait-text">' + esc(ready ? W.readyText : W.text) + "</p>" +
+      (rc.lines && rc.lines.length ? '<ul class="wait-items">' + rc.lines.map(function (l) { return "<li><strong>" + l.qty + " ×</strong> " + esc(l.name) + "</li>"; }).join("") + "</ul>" : "") +
+      (ready ? '<button type="button" class="btn btn-primary" data-leave>' + esc(tr("readyBtn")) + "</button>"
+        : (perm === "default" ? '<button type="button" class="btn btn-primary" data-notif>' + icon("Bell", 17, { hidden: true }) + esc(tr("notifBtn")) + "</button>" : "") +
+          (perm === "granted" ? '<p class="wait-note">' + icon("Bell", 14, { hidden: true }) + esc(tr("notifOn")) + "</p>" : "") +
+          (perm === "denied" ? '<p class="wait-note">' + esc(tr("notifBlocked")) + "</p>" : "") +
+          (waitSending ? "" : '<button type="button" class="wait-back" data-leave>' + esc(W.back) + "</button>")) +
+      "</div>" +
+      '<div class="wait-foot"><p class="track-title">' + esc(W.where) + "</p>" +
+      '<ol class="track-steps">' + STEPS.map(function (st, i) {
+        var done = i < cur || (ready && i === cur);
+        return '<li class="' + (i < cur ? "is-done" : i === cur ? "is-current" : "") + '"' + (i === cur ? ' aria-current="step"' : "") + '><span class="track-dot">' + (done ? icon("Check", 14) : "") + "</span>" +
+          esc(i === 0 && waitSending ? W.sending : tr(st)) + "</li>";
+      }).join("") + "</ol>" +
+      '<p class="wait-hint" role="status">' + esc(waitSending ? "" : W["hint" + o.status]) + "</p></div>";
   }
 
-  var readyShown = {};
-  function showReady(o) {
-    if (readyShown[o.topic]) return;
-    readyShown[o.topic] = true;
-    popup('<span class="lpg-popup-icon is-ready">🎉</span>' +
-      "<h3>" + esc(tr("readyTitle")) + "</h3><p>" + esc(tr("readyText", o.number)) + "</p>" +
-      '<div class="lpg-popup-actions"><button type="button" class="btn btn-primary" data-popup-close>' + esc(tr("readyBtn")) + "</button></div>",
-      function () { forgetOrder(o.topic); if (state.overlay === "reserve" && reserve && reserve.sent) rerenderReserveMain(); });
+  function closeWait() {
+    if (waitEl) { waitEl.remove(); waitEl = null; }
+    waitOrder = null;
+    waitSending = false;
+    syncLayers();
+    renderTrackPill();
   }
 
-  function askNotifications(scope) {
+  // Leaving: a finished order is forgotten, a running one goes to the small pill
+  function leaveWait() {
+    var o = waitOrder;
+    if (!o || waitSending) return;
+    closeWait();
+    if (o.status === "ready") { forgetOrder(o.topic); return; }
+    o.left = true;
+    saveTracked();
+  }
+
+  function askNotifications() {
     if (!("Notification" in window)) return;
-    Notification.requestPermission().then(function (p) {
-      var note = $(".lpg-popup-note", scope);
-      if (note) { note.hidden = false; note.textContent = p === "granted" ? "✓ " + tr("notifOn") : tr("notifBlocked"); }
-      $$("[data-notif]", scope).forEach(function (b) { b.remove(); });
-      var ok = $("[data-popup-close]", scope);
-      if (ok) { ok.className = "btn btn-primary"; ok.focus(); }
-      renderTrackUI();
-    });
+    Notification.requestPermission().then(function () { if (waitOrder) renderWait(); });
   }
-  document.addEventListener("click", function (e) {
-    if (e.target.closest(".track-box [data-notif]")) askNotifications(document);
-  });
 
   function showNotification(title, body) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
@@ -1395,7 +1386,7 @@
     if (Date.now() < later) return;
     if (!installEvent && !isIOS()) return;
     installTimer = setTimeout(function tryShow() {
-      if (state.overlay || state.lightbox !== null || state.mobileMenu || $(".lpg-popup-backdrop")) { installTimer = setTimeout(tryShow, 3000); return; }
+      if (state.overlay || state.lightbox !== null || state.mobileMenu || waitEl) { installTimer = setTimeout(tryShow, 3000); return; }
       showInstall();
     }, 4000);
   }
@@ -1674,6 +1665,7 @@
   });
 
   document.addEventListener("keydown", function (e) {
+    if (waitEl) { if (e.key === "Escape") leaveWait(); return; }
     if (e.key === "Escape") {
       if (state.lightbox !== null) { closeLightbox(); return; }
       if (state.overlay) { closeOverlay(); return; }
