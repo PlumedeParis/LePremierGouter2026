@@ -11,7 +11,7 @@
     <style>
       body { margin: 0; min-height: 100vh; background: #101830; color: var(--cream); display: flex; align-items: center; justify-content: center; padding: 24px 18px calc(24px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; font-family: var(--font-body); }
       .k-card { width: min(440px, 100%); background: var(--paper, #fdfaf4); color: var(--navy, #1c2541); border-radius: 28px; padding: 30px 24px 26px; box-shadow: 0 40px 90px -30px #050a19; text-align: center; }
-      .k-card img { width: 64px; height: 64px; border-radius: 18px; }
+      .k-card img { display: block; margin: 0 auto; width: 64px; height: 64px; border-radius: 18px; }
       .k-eyebrow { margin: 16px 0 4px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.6; }
       .k-card h1 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 500; font-size: 2.3rem; line-height: 1.1; }
       .k-who { margin: 0 0 22px; opacity: 0.7; }
@@ -39,9 +39,9 @@
       <p class="k-msg" id="k-msg" role="status"></p>
       <p class="k-help">Le client est prévenu tout de suite sur son téléphone (son, vibration, notification), tant que le site ou l’appli est ouvert.</p>
     </main>
+    <script src="js/live.js"></script>
     <script>
       (function () {
-        var NTFY = "https://ntfy.sh/";
         var q = new URLSearchParams(location.search);
         var topic = q.get("o") || "", number = q.get("n") || "", name = q.get("p") || "";
         var steps = ["received", "preparing", "ready"], status = "received";
@@ -60,13 +60,11 @@
           document.querySelectorAll("#k-steps li").forEach(function (li) { li.classList.toggle("on", li.getAttribute("data-s") === status); });
           $('[data-set="preparing"]').disabled = status !== "received";
           $('[data-set="ready"]').disabled = status === "ready";
-          if (status === "ready") msg.textContent = "✓ Le client a été prévenu : c’est prêt !";
+          if (status === "ready") msg.textContent = "✓ C’est envoyé : le client voit « Prête ! »";
         }
         show("received");
         // What was already sent for this order
-        fetch(NTFY + topic + "/json?poll=1&since=all", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
-          t.split("\n").forEach(function (l) { try { var d = JSON.parse(l); if (d.event === "message") show(String(d.message).trim()); } catch (e) {} });
-        }).catch(function () {});
+        LPG_LIVE.watch(topic, show);
         document.addEventListener("click", function (e) {
           var b = e.target.closest("[data-set]");
           if (!b || b.disabled) return;
@@ -74,14 +72,13 @@
           b.disabled = true;
           msg.className = "k-msg";
           msg.textContent = "Envoi…";
-          fetch(NTFY + topic, { method: "POST", body: s }).then(function (r) {
-            if (!r.ok) throw new Error(r.status);
+          LPG_LIVE.send(topic, s).then(function () {
             show(s);
-            if (s === "preparing") msg.textContent = "✓ Le client voit « En préparation ».";
+            if (s === "preparing") msg.textContent = "✓ C’est envoyé : le client voit « En préparation ».";
           }).catch(function () {
-            b.disabled = false;
+            show(status);
             msg.className = "k-msg err";
-            msg.textContent = "Pas de connexion, réessayez.";
+            msg.textContent = navigator.onLine === false ? "Votre téléphone n’est pas connecté à Internet." : "Le message n’est pas parti. Réessayez, ou passez du Wi-Fi à la 4G/5G.";
           });
         });
       })();

@@ -1110,12 +1110,11 @@
   }
 
   /* ---------- Order tracking: "Reçue" → "En préparation" → "Prête" ----------
-   * Each order gets its own secret channel on ntfy.sh (free, no account). The order e-mail links to
-   * pret.html, where the house taps "En préparation" or "Prête": that posts the word "preparing" or
-   * "ready" to the channel, and the customer's page (listening while it is open) updates, rings,
+   * Each order gets its own secret; statuses travel through js/live.js (free relays, no account). The order e-mail links to
+   * pret.html, where the house taps "En préparation" or "Prête": that sends "preparing" or
+   * "ready" to the order's channel, and the customer's page (listening while it is open) updates, rings,
    * vibrates and shows a notification. Orders are kept on the device for 24 hours.
    */
-  var NTFY = "https://ntfy.sh/";
   var ORDERS_KEY = "lpg-orders";
   var STEPS = ["received", "preparing", "ready"];
   var tracked = [];
@@ -1137,11 +1136,6 @@
     return new URL("pret.html?o=" + topic + "&n=" + encodeURIComponent(number) + (name ? "&p=" + encodeURIComponent(name) : ""), location.href).href;
   }
 
-  function parseNtfy(text) {
-    try { var d = JSON.parse(text); if (d.event === "message") return String(d.message || "").trim(); } catch (e) {}
-    return "";
-  }
-
   function applyStatus(topic, status) {
     var o = findOrder(topic);
     if (!o || STEPS.indexOf(status) <= STEPS.indexOf(o.status)) return;
@@ -1161,24 +1155,9 @@
     renderTrackUI();
   }
 
-  function pollOrder(o) {
-    if (!o || o.status === "ready") return;
-    fetch(NTFY + o.topic + "/json?poll=1&since=all", { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.text() : ""; })
-      .then(function (text) {
-        text.split("\n").forEach(function (line) {
-          var m = parseNtfy(line);
-          if (STEPS.indexOf(m) !== -1) applyStatus(o.topic, m);
-        });
-      })
-      .catch(function () {});
-  }
-
   function listen(o) {
-    if (!window.EventSource || streams[o.topic] || o.status === "ready") return;
-    var es = new EventSource(NTFY + o.topic + "/sse");
-    es.onmessage = function (e) { var m = parseNtfy(e.data); if (STEPS.indexOf(m) !== -1) applyStatus(o.topic, m); };
-    streams[o.topic] = es;
+    if (streams[o.topic] || o.status === "ready") return;
+    streams[o.topic] = LPG_LIVE.watch(o.topic, function (status) { applyStatus(o.topic, status); });
   }
   function stopListening(topic) { if (streams[topic]) { streams[topic].close(); delete streams[topic]; } }
 
@@ -1200,7 +1179,7 @@
     var dayAgo = Date.now() - 24 * 3600 * 1000;
     tracked = tracked.filter(function (o) { return o && o.topic && o.at > dayAgo; });
     saveTracked();
-    tracked.forEach(function (o) { listen(o); pollOrder(o); });
+    tracked.forEach(function (o) { listen(o); });
     // Coming back to the site: back to the waiting page, unless the customer chose to leave it
     var last = tracked[tracked.length - 1];
     if (last && (last.status === "ready" || !last.left)) showWait(last);
@@ -1361,7 +1340,7 @@
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;
-    tracked.forEach(function (o) { listen(o); pollOrder(o); });
+    tracked.forEach(function (o) { if (streams[o.topic]) streams[o.topic].check(); else listen(o); });
     requestWake();
   });
 

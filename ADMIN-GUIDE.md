@@ -27,7 +27,7 @@ Website: https://plumedeparis.github.io/LePremierGouter2026/
 2. Touchez **👩‍🍳 En préparation** quand vous commencez, puis **✅ Marquer prête** quand c’est prêt.
 3. Après sa commande, le client reste sur une page d’attente avec une ligne « Envoyée → En préparation → Prête ». Il voit le changement tout de suite sur son téléphone, avec un son, une vibration et une notification. Il faut que le site ou l’appli soit ouvert chez lui.
 
-Pas de compte ni de clé : ça passe par ntfy.sh, gratuit. Chaque commande a son propre lien secret.
+Pas de compte ni de clé : ça passe par des relais gratuits. Chaque commande a son propre lien secret.
 
 ## L’application
 
