@@ -1,8 +1,8 @@
 /* Le Premier Goûter — makes the site installable as an app and works offline with the last copy.
  * Pages and settings: network first (always fresh), saved copy when offline.
  * Images, fonts, styles: saved copy first. Web3Forms, Google: never touched. */
-var CACHE = "lpg-v4";
-var CORE = ["./", "index.html", "css/styles.css", "js/icons.js", "js/translations.js", "js/mail.js", "js/live.js", "js/main.js", "site-config.json", "icons/icon-192.png"];
+var CACHE = "lpg-v5";
+var CORE = ["./", "index.html", "css/styles.css", "js/icons.js", "js/translations.js", "js/mail.js", "js/main.js", "site-config.json", "icons/icon-192.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).catch(function () {}));
@@ -35,12 +35,4 @@ self.addEventListener("fetch", function (e) {
       });
     }));
   }
-});
-// A tap on the "commande prête" notification opens the app
-self.addEventListener("notificationclick", function (e) {
-  e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
-    for (var i = 0; i < list.length; i++) if ("focus" in list[i]) return list[i].focus();
-    return self.clients.openWindow("./");
-  }));
 });

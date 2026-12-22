@@ -1218,28 +1218,9 @@ window.LPG_I18N = {
         "removeOne": "Retirer un",
         "clear": "Tout retirer"
       },
-      "track": {
-        "received": "Envoyée",
-        "preparing": "En préparation",
-        "ready": "Prête !",
-        "statusTitle": "Suivi de la commande",
-        "waiting": "Gardez cette page ouverte : on vous prévient ici dès que c’est prêt.",
-        "keepTitle": "Gardez l’appli ouverte",
-        "keepText": "On vous prévient ici dès que votre commande est prête : un son, une vibration et une notification. Laissez simplement la page ouverte.",
-        "notifBtn": "Activer les notifications",
-        "notifOn": "Notifications activées",
-        "notifBlocked": "Les notifications sont bloquées dans les réglages du téléphone. Le son et l’écran vous préviendront quand même.",
-        "ok": "D’accord",
-        "preparingNotif": "Votre commande est en préparation 👩‍🍳",
-        "readyTitle": "Votre commande est prête !",
-        "readyText": "Commande n° {n} — venez la chercher, bon goûter !",
-        "readyBtn": "Super, merci !",
-        "pill": "Commande n° {n}",
-        "cancelled": "Annulée"
-      },
       "install": {
         "title": "Installez l’application",
-        "text": "Nous vous conseillons d’installer l’application pour un meilleur service : elle s’ouvre en un tap et vous prévient quand votre commande est prête.",
+        "text": "Nous vous conseillons d’installer l’application pour un meilleur service : elle s’ouvre en un tap, en plein écran.",
         "btn": "Installer",
         "later": "Plus tard",
         "ios": "Sur iPhone : touchez {share} Partager en bas de l’écran, puis « Sur l’écran d’accueil ».",
@@ -1247,24 +1228,11 @@ window.LPG_I18N = {
         "top": "Installer l’app",
         "other": "Ouvrez le menu de votre navigateur (⋮), puis touchez « Installer l’application » ou « Ajouter à l’écran d’accueil »."
       },
-      "wait": {
-        "title": "Votre commande a été envoyée",
-        "text": "Merci de patienter sur cette page et de garder cette page ouverte : on vous prévient ici dès qu’elle est prête.",
-        "readyText": "Venez la chercher, bon goûter !",
-        "sending": "Envoi…",
-        "hintreceived": "La maison a bien reçu votre commande.",
-        "hintpreparing": "Votre commande est en préparation…",
-        "hintready": "C’est prêt !",
-        "back": "Revenir au site",
-        "where": "Où en est ma commande",
-        "cancel": "Annuler la commande",
-        "cancelAsk": "Annuler cette commande ?",
-        "cancelYes": "Oui, annuler",
-        "cancelNo": "Non, la garder",
-        "cancelling": "Annulation…",
-        "cancelFailed": "L’annulation n’est pas partie. Vérifiez votre connexion et réessayez.",
-        "cancelledTitle": "Votre commande est annulée",
-        "cancelledText": "Vous pouvez en passer une nouvelle quand vous voulez."
+      "done": {
+        "title": "Votre commande est prête !",
+        "text": "Vous pouvez venir la chercher au bar.",
+        "ok": "Super, merci !",
+        "number": "Commande n° {n}"
       }
     },
     "en": {
@@ -1673,28 +1641,9 @@ window.LPG_I18N = {
         "removeOne": "Remove one",
         "clear": "Clear all"
       },
-      "track": {
-        "received": "Sent",
-        "preparing": "Being prepared",
-        "ready": "Ready!",
-        "statusTitle": "Order tracking",
-        "waiting": "Keep this page open: we will let you know here as soon as it is ready.",
-        "keepTitle": "Keep the app open",
-        "keepText": "We will let you know right here as soon as your order is ready: a sound, a vibration and a notification. Just leave the page open.",
-        "notifBtn": "Turn on notifications",
-        "notifOn": "Notifications are on",
-        "notifBlocked": "Notifications are blocked in your phone settings. The sound and the screen will still let you know.",
-        "ok": "OK",
-        "preparingNotif": "Your order is being prepared 👩‍🍳",
-        "readyTitle": "Your order is ready!",
-        "readyText": "Order no. {n} — come and get it, enjoy!",
-        "readyBtn": "Great, thanks!",
-        "pill": "Order no. {n}",
-        "cancelled": "Cancelled"
-      },
       "install": {
         "title": "Install the app",
-        "text": "We recommend installing the app for a better service: it opens in one tap and lets you know when your order is ready.",
+        "text": "We recommend installing the app for a better service: it opens in one tap, full screen.",
         "btn": "Install",
         "later": "Later",
         "ios": "On iPhone: tap {share} Share at the bottom of the screen, then “Add to Home Screen”.",
@@ -1702,24 +1651,11 @@ window.LPG_I18N = {
         "top": "Install the app",
         "other": "Open your browser menu (⋮), then tap “Install app” or “Add to Home screen”."
       },
-      "wait": {
-        "title": "Your order has been sent",
-        "text": "Please wait on this page and keep it open: we will let you know right here as soon as it is ready.",
-        "readyText": "Come and get it, enjoy!",
-        "sending": "Sending…",
-        "hintreceived": "The house has received your order.",
-        "hintpreparing": "Your order is being prepared…",
-        "hintready": "It is ready!",
-        "back": "Back to the site",
-        "where": "Where is my order",
-        "cancel": "Cancel the order",
-        "cancelAsk": "Cancel this order?",
-        "cancelYes": "Yes, cancel",
-        "cancelNo": "No, keep it",
-        "cancelling": "Cancelling…",
-        "cancelFailed": "The cancellation was not sent. Check your connection and try again.",
-        "cancelledTitle": "Your order is cancelled",
-        "cancelledText": "You can place a new one whenever you like."
+      "done": {
+        "title": "Your order is ready!",
+        "text": "You can come and get it at the bar.",
+        "ok": "Great, thanks!",
+        "number": "Order no. {n}"
       }
     },
     "pl": {
@@ -2128,28 +2064,9 @@ window.LPG_I18N = {
         "removeOne": "Usuń jeden",
         "clear": "Usuń wszystko"
       },
-      "track": {
-        "received": "Wysłane",
-        "preparing": "W przygotowaniu",
-        "ready": "Gotowe!",
-        "statusTitle": "Status zamówienia",
-        "waiting": "Nie zamykaj tej strony: damy Ci znać tutaj, gdy tylko będzie gotowe.",
-        "keepTitle": "Nie zamykaj aplikacji",
-        "keepText": "Damy Ci znać tutaj, gdy tylko zamówienie będzie gotowe: dźwięk, wibracja i powiadomienie. Po prostu zostaw stronę otwartą.",
-        "notifBtn": "Włącz powiadomienia",
-        "notifOn": "Powiadomienia włączone",
-        "notifBlocked": "Powiadomienia są zablokowane w ustawieniach telefonu. Dźwięk i ekran i tak dadzą Ci znać.",
-        "ok": "OK",
-        "preparingNotif": "Twoje zamówienie jest w przygotowaniu 👩‍🍳",
-        "readyTitle": "Twoje zamówienie jest gotowe!",
-        "readyText": "Zamówienie nr {n} — zapraszamy po odbiór, smacznego!",
-        "readyBtn": "Super, dziękuję!",
-        "pill": "Zamówienie nr {n}",
-        "cancelled": "Anulowane"
-      },
       "install": {
         "title": "Zainstaluj aplikację",
-        "text": "Polecamy zainstalować aplikację, by korzystać wygodniej: otwiera się jednym dotknięciem i daje znać, gdy zamówienie jest gotowe.",
+        "text": "Polecamy zainstalować aplikację, by korzystać wygodniej: otwiera się jednym dotknięciem, na pełnym ekranie.",
         "btn": "Zainstaluj",
         "later": "Później",
         "ios": "Na iPhonie: dotknij {share} Udostępnij na dole ekranu, a potem „Do ekranu początkowego”.",
@@ -2157,24 +2074,11 @@ window.LPG_I18N = {
         "top": "Zainstaluj aplikację",
         "other": "Otwórz menu przeglądarki (⋮), a potem dotknij „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”."
       },
-      "wait": {
-        "title": "Twoje zamówienie zostało wysłane",
-        "text": "Prosimy poczekać na tej stronie i nie zamykać jej: damy Ci znać tutaj, gdy tylko będzie gotowe.",
-        "readyText": "Zapraszamy po odbiór, smacznego!",
-        "sending": "Wysyłanie…",
-        "hintreceived": "Dom otrzymał Twoje zamówienie.",
-        "hintpreparing": "Twoje zamówienie jest w przygotowaniu…",
-        "hintready": "Gotowe!",
-        "back": "Wróć na stronę",
-        "where": "Gdzie jest moje zamówienie",
-        "cancel": "Anuluj zamówienie",
-        "cancelAsk": "Anulować to zamówienie?",
-        "cancelYes": "Tak, anuluj",
-        "cancelNo": "Nie, zostaw",
-        "cancelling": "Anulowanie…",
-        "cancelFailed": "Anulowanie nie zostało wysłane. Sprawdź połączenie i spróbuj ponownie.",
-        "cancelledTitle": "Twoje zamówienie jest anulowane",
-        "cancelledText": "Nowe zamówienie możesz złożyć w każdej chwili."
+      "done": {
+        "title": "Twoje zamówienie jest gotowe!",
+        "text": "Możesz je odebrać przy barze.",
+        "ok": "Super, dziękuję!",
+        "number": "Zamówienie nr {n}"
       }
     }
   },

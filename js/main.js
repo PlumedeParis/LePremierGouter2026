@@ -548,7 +548,6 @@
     state.overlay = null;
     if (overlayEl) { overlayEl.remove(); overlayEl = null; }
     syncLayers();
-    renderTrackPill();
   }
 
   function renderOverlay(focus) {
@@ -913,7 +912,6 @@
     var clip = function (v, n) { return String(v == null ? "" : v).trim().slice(0, n || 200); };
     return [
       ["Commande n°", d.number],
-      ["👉 En préparation / Prête", d.trackUrl || "—"],
       ["Articles", d.items || "—"],
       ["Précisions", clip(d.order, 1000) || "—"],
       ["Personnes", clip(d.guests) || "—"],
@@ -1021,15 +1019,10 @@
         if (f) f.focus();
         return;
       }
-      var slots = [T.reserve.asap].concat(TIME_SLOTS);
       var frSlots = [I18N.ui.fr.reserve.asap].concat(TIME_SLOTS);
-      unlockAudio();
-      var topic = newTopic();
       var number = newOrderNumber();
       var order = {
         number: number,
-        topic: topic,
-        trackUrl: kitchenUrl(topic, number, reserve.name.trim()),
         items: lines.map(function (l) { return l.qty + " × " + l.name; }).join("\n"),
         hasDrinks: !lines.length || lines.some(function (l) { return l.cat !== "croquer"; }),
         order: reserve.order,
@@ -1040,22 +1033,12 @@
         lang: state.lang,
       };
       var texts = SEND_TEXT[state.lang] || SEND_TEXT.fr;
-      var receipt = {
-        number: number,
-        topic: topic,
-        lines: cartLines(),
-        note: reserve.order.trim(),
-        name: order.name,
-        guests: guestsLabel(reserve.guests, state.lang),
-        when: T.reserve.when[reserve.when] + " · " + slots[reserve.time],
-      };
-      var tracking = { topic: topic, number: number, at: Date.now(), status: "received", receipt: receipt };
-      // The waiting page opens at once; the form stays behind it in case the sending fails
-      showWait(tracking, true);
+      // The page opens at once; the form stays behind it in case the sending fails
+      showDone({ number: number, lines: cartLines() });
       sendToGoogleForm(order);
       sendByEmail(order).then(function (ok) {
         if (ok === false) {
-          closeWait();
+          closeDone();
           reserve.error = texts.failed;
           rerenderReserveMain();
           var retry = $(".reserve-submit", overlayEl);
@@ -1063,10 +1046,9 @@
           return;
         }
         try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: order.name, email: order.email })); } catch (er) {}
-        trackOrder(tracking);
         clearCart();
         closeOverlay();
-        showWait(tracking);
+        doneSent();
       });
     });
     overlayEl.addEventListener("click", function (e) {
@@ -1109,282 +1091,43 @@
     });
   }
 
-  /* ---------- Order tracking: "Reçue" → "En préparation" → "Prête" ----------
-   * Each order gets its own secret; statuses travel through js/live.js (free relays, no account). The order e-mail links to
-   * pret.html, where the house taps "En préparation" or "Prête": that sends "preparing" or
-   * "ready" to the order's channel, and the customer's page (listening while it is open) updates, rings,
-   * vibrates and shows a notification. Orders are kept on the device for 24 hours.
-   */
-  var ORDERS_KEY = "lpg-orders";
-  var STEPS = ["received", "preparing", "ready"];
-  var tracked = [];
-  try { tracked = JSON.parse(localStorage.getItem(ORDERS_KEY)) || []; } catch (e) { tracked = []; }
-  var streams = {};
-  var pillEl = null;
+  /* ---------- Order sent: "your order is ready, come and get it at the bar" ---------- */
 
-  function saveTracked() { try { localStorage.setItem(ORDERS_KEY, JSON.stringify(tracked)); } catch (e) {} }
-  function findOrder(topic) { return tracked.filter(function (o) { return o.topic === topic; })[0]; }
-  function tr(key, n) { var v = t().track[key]; return n != null ? v.replace("{n}", n) : v; }
-
-  function newTopic() {
-    var a = new Uint8Array(12);
-    crypto.getRandomValues(a);
-    return "lpg-" + Array.prototype.map.call(a, function (b) { return (b % 36).toString(36); }).join("");
-  }
-
-  function kitchenUrl(topic, number, name) {
-    return new URL("pret.html?o=" + topic + "&n=" + encodeURIComponent(number) + (name ? "&p=" + encodeURIComponent(name) : ""), location.href).href;
-  }
-
-  function isOver(o) { return o.status === "ready" || o.status === "cancelled"; }
-
-  function applyStatus(topic, status) {
-    var o = findOrder(topic);
-    if (!o || isOver(o) || STEPS.indexOf(status) <= STEPS.indexOf(o.status)) return;
-    o.status = status;
-    saveTracked();
-    if (status === "ready") {
-      stopListening(topic);
-      chime(true);
-      buzz([250, 120, 250, 120, 400]);
-      showNotification(tr("readyTitle"), tr("readyText", o.number));
-      showWait(o);
-    } else {
-      chime(false);
-      buzz([150]);
-      showNotification(tr("preparingNotif"), tr("pill", o.number));
-    }
-    renderTrackUI();
-  }
-
-  function listen(o) {
-    if (streams[o.topic] || isOver(o)) return;
-    streams[o.topic] = LPG_LIVE.watch(o.topic, function (status) { applyStatus(o.topic, status); });
-  }
-  function stopListening(topic) { if (streams[topic]) { streams[topic].close(); delete streams[topic]; } }
-
-  function trackOrder(o) {
-    tracked = tracked.filter(function (x) { return x.topic !== o.topic; }).concat([o]);
-    saveTracked();
-    listen(o);
-    requestWake();
-  }
-
-  function forgetOrder(topic) {
-    stopListening(topic);
-    tracked = tracked.filter(function (x) { return x.topic !== topic; });
-    saveTracked();
-    renderTrackUI();
-  }
-
-  function startTracking() {
-    var dayAgo = Date.now() - 24 * 3600 * 1000;
-    tracked = tracked.filter(function (o) { return o && o.topic && o.at > dayAgo; });
-    saveTracked();
-    tracked.forEach(function (o) { listen(o); });
-    // Coming back to the site: back to the waiting page, unless the customer chose to leave it
-    var last = tracked[tracked.length - 1];
-    if (last && (isOver(last) || !last.left)) showWait(last);
-    renderTrackUI();
-    requestWake();
-  }
-
-  // The live parts on screen: the steps in the confirmation, and the small pill when it is closed
-  function renderTrackUI() {
-    if (waitOrder) renderWait();
-    renderTrackPill();
-    if (tracked.every(isOver)) releaseWake();
-  }
-
-  function renderTrackPill() {
-    var o = tracked.slice().reverse()[0];
-    if (!o || waitEl) { if (pillEl) { pillEl.remove(); pillEl = null; } return; }
-    if (!pillEl) {
-      pillEl = document.createElement("button");
-      pillEl.type = "button";
-      pillEl.className = "track-pill";
-      pillEl.addEventListener("click", function () {
-        var last = tracked.slice().reverse()[0];
-        if (!last) return;
-        last.left = false;
-        saveTracked();
-        showWait(last);
-      });
-      $(".app").appendChild(pillEl);
-    }
-    pillEl.className = "track-pill is-" + o.status;
-    pillEl.innerHTML = '<span class="track-pill-dot">' + (o.status === "ready" ? icon("Check", 13) : o.status === "preparing" ? icon("ChefHat", 13) : icon("Hourglass", 13)) + "</span>" +
-      "<span><strong>" + esc(tr("pill", o.number)) + "</strong>" + esc(tr(o.status)) + "</span>";
-  }
-
-  /* The waiting page: opens when an order is sent, with the progress line at the bottom */
   var waitEl = null;
-  var waitOrder = null;
-  var waitSending = false;
-  var waitCancel = ""; // "", "ask", "sending" or "failed"
 
-  function showWait(o, sending) {
-    if (waitOrder !== o) waitCancel = "";
-    waitOrder = o;
-    waitSending = !!sending;
-    if (!waitEl) {
-      waitEl = document.createElement("div");
-      waitEl.className = "wait-page";
-      waitEl.setAttribute("role", "dialog");
-      waitEl.setAttribute("aria-modal", "true");
-      waitEl.setAttribute("aria-labelledby", "wait-title");
-      waitEl.tabIndex = -1;
-      waitEl.addEventListener("click", function (e) {
-        if (e.target.closest("[data-notif]")) askNotifications();
-        else if (e.target.closest("[data-leave]")) leaveWait();
-        else if (e.target.closest("[data-cancel]")) setCancel("ask");
-        else if (e.target.closest("[data-cancel-no]")) setCancel("");
-        else if (e.target.closest("[data-cancel-yes]")) cancelOrder();
-      });
-      $(".app").appendChild(waitEl);
-    }
-    renderWait();
+  function showDone(o) {
+    var D = t().done;
+    closeDone();
+    waitEl = document.createElement("div");
+    waitEl.className = "wait-page";
+    waitEl.setAttribute("role", "dialog");
+    waitEl.setAttribute("aria-modal", "true");
+    waitEl.setAttribute("aria-labelledby", "wait-title");
+    waitEl.tabIndex = -1;
+    waitEl.innerHTML = '<div class="wait-main">' +
+      '<span class="wait-icon">🎉</span>' +
+      '<p class="wait-number">' + esc(D.number.replace("{n}", o.number)) + "</p>" +
+      '<h2 id="wait-title">' + esc(D.title) + "</h2>" +
+      '<p class="wait-text">' + esc(D.text) + "</p>" +
+      (o.lines.length ? '<ul class="wait-items">' + o.lines.map(function (l) { return "<li><strong>" + l.qty + " ×</strong> " + esc(l.name) + "</li>"; }).join("") + "</ul>" : "") +
+      '<button type="button" class="btn btn-primary" data-done disabled>' + esc(D.ok) + "</button></div>";
+    waitEl.addEventListener("click", function (e) { if (e.target.closest("[data-done]")) closeDone(); });
+    $(".app").appendChild(waitEl);
     syncLayers();
-    renderTrackPill();
     waitEl.focus();
   }
 
-  function renderWait() {
-    var o = waitOrder, T = t(), W = T.wait, rc = o.receipt || {};
-    var ready = o.status === "ready", cancelled = o.status === "cancelled";
-    var cur = STEPS.indexOf(o.status);
-    var perm = "Notification" in window ? Notification.permission : "none";
-    waitEl.className = "wait-page is-" + o.status + (waitSending ? " is-sending" : "");
-    waitEl.innerHTML = '<div class="wait-main">' +
-      '<span class="wait-icon">' + (ready ? "🎉" : icon(cancelled ? "X" : o.status === "preparing" ? "ChefHat" : "Check", 34)) + "</span>" +
-      '<p class="wait-number">' + esc(tr("pill", o.number)) + "</p>" +
-      '<h2 id="wait-title">' + esc(ready ? tr("readyTitle") : cancelled ? W.cancelledTitle : W.title) + "</h2>" +
-      '<p class="wait-text">' + esc(ready ? W.readyText : cancelled ? W.cancelledText : W.text) + "</p>" +
-      (rc.lines && rc.lines.length ? '<ul class="wait-items">' + rc.lines.map(function (l) { return "<li><strong>" + l.qty + " ×</strong> " + esc(l.name) + "</li>"; }).join("") + "</ul>" : "") +
-      (ready ? '<button type="button" class="btn btn-primary" data-leave>' + esc(tr("readyBtn")) + "</button>"
-        : cancelled ? '<button type="button" class="btn btn-primary" data-leave>' + esc(W.back) + "</button>"
-        : (perm === "default" ? '<button type="button" class="btn btn-primary" data-notif>' + icon("Bell", 17, { hidden: true }) + esc(tr("notifBtn")) + "</button>" : "") +
-          (perm === "granted" ? '<p class="wait-note">' + icon("Bell", 14, { hidden: true }) + esc(tr("notifOn")) + "</p>" : "") +
-          (perm === "denied" ? '<p class="wait-note">' + esc(tr("notifBlocked")) + "</p>" : "") +
-          (waitSending ? "" : cancelHTML(W))) +
-      "</div>" + (cancelled ? "" :
-      '<div class="wait-foot"><p class="track-title">' + esc(W.where) + "</p>" +
-      '<ol class="track-steps">' + STEPS.map(function (st, i) {
-        var done = i < cur || (ready && i === cur);
-        return '<li class="' + (i < cur ? "is-done" : i === cur ? "is-current" : "") + '"' + (i === cur ? ' aria-current="step"' : "") + '><span class="track-dot">' + (done ? icon("Check", 14) : "") + "</span>" +
-          esc(i === 0 && waitSending ? W.sending : tr(st)) + "</li>";
-      }).join("") + "</ol>" +
-      '<p class="wait-hint" role="status">' + esc(waitSending ? "" : W["hint" + o.status]) + "</p></div>");
+  // The button opens once the order has really left
+  function doneSent() {
+    var b = $("[data-done]", waitEl);
+    b.disabled = false;
+    b.focus();
   }
 
-  function cancelHTML(W) {
-    if (waitCancel === "ask" || waitCancel === "sending") {
-      var off = waitCancel === "sending" ? " disabled" : "";
-      return '<div class="wait-cancel" role="group" aria-label="' + esc(W.cancelAsk) + '"><p>' + esc(W.cancelAsk) + "</p>" +
-        '<button type="button" class="btn btn-primary btn-sm" data-cancel-yes' + off + ">" + esc(off ? W.cancelling : W.cancelYes) + "</button>" +
-        '<button type="button" class="btn btn-outline btn-sm" data-cancel-no' + off + ">" + esc(W.cancelNo) + "</button></div>";
-    }
-    return (waitCancel === "failed" ? '<p class="reserve-error" role="alert">' + esc(W.cancelFailed) + "</p>" : "") +
-      '<div class="wait-links"><button type="button" class="wait-back" data-leave>' + esc(W.back) + "</button>" +
-      '<button type="button" class="wait-back is-cancel" data-cancel>' + esc(W.cancel) + "</button></div>";
-  }
-
-  function setCancel(step) {
-    waitCancel = step;
-    renderWait();
-    var b = $(step === "ask" ? "[data-cancel-no]" : "[data-cancel]", waitEl);
-    if (b) b.focus();
-  }
-
-  // The house sees "Commande annulée" when it opens the link of the order e-mail
-  function cancelOrder() {
-    var o = waitOrder;
-    waitCancel = "sending";
-    renderWait();
-    LPG_LIVE.send(o.topic, "cancelled").then(function () {
-      stopListening(o.topic);
-      o.status = "cancelled";
-      saveTracked();
-      showWait(o);
-      renderTrackUI();
-    }).catch(function () { if (waitOrder === o && !isOver(o)) setCancel("failed"); });
-  }
-
-  function closeWait() {
+  function closeDone() {
     if (waitEl) { waitEl.remove(); waitEl = null; }
-    waitOrder = null;
-    waitSending = false;
-    waitCancel = "";
     syncLayers();
-    renderTrackPill();
   }
-
-  // Leaving: a finished order is forgotten, a running one goes to the small pill
-  function leaveWait() {
-    var o = waitOrder;
-    if (!o || waitSending) return;
-    closeWait();
-    if (isOver(o)) { forgetOrder(o.topic); return; }
-    o.left = true;
-    saveTracked();
-  }
-
-  function askNotifications() {
-    if (!("Notification" in window)) return;
-    Notification.requestPermission().then(function () { if (waitOrder) renderWait(); });
-  }
-
-  function showNotification(title, body) {
-    if (!("Notification" in window) || Notification.permission !== "granted") return;
-    var opts = { body: body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "lpg-order", renotify: true, vibrate: [200, 100, 200] };
-    var viaWorker = function () {
-      return navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(function (reg) { if (reg) return reg.showNotification(title, opts); throw new Error("no worker"); });
-    };
-    (viaWorker() || Promise.reject()).catch(function () { try { new Notification(title, opts); } catch (e) {} });
-  }
-
-  // Sound (made by the browser, no file) and vibration
-  var audioCtx = null;
-  function unlockAudio() {
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-    } catch (e) {}
-  }
-  function chime(big) {
-    if (!audioCtx) unlockAudio();
-    if (!audioCtx) return;
-    var notes = big ? [784, 988, 1175, 1568] : [880, 1175];
-    notes.forEach(function (f, i) {
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + i * 0.16;
-      o.type = "sine";
-      o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
-      o.connect(g).connect(audioCtx.destination);
-      o.start(t0);
-      o.stop(t0 + 0.55);
-    });
-  }
-  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
-
-  // Keeps the screen on while an order is being prepared (phones that allow it)
-  var wakeLock = null;
-  function requestWake() {
-    if (wakeLock || document.hidden || !navigator.wakeLock || tracked.every(isOver)) return;
-    navigator.wakeLock.request("screen").then(function (l) {
-      wakeLock = l;
-      l.addEventListener("release", function () { wakeLock = null; });
-    }).catch(function () {});
-  }
-  function releaseWake() { if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; } }
-
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) return;
-    tracked.forEach(function (o) { if (streams[o.topic]) streams[o.topic].check(); else listen(o); });
-    requestWake();
-  });
 
   /* ---------- Installable app ---------- */
 
@@ -1714,7 +1457,7 @@
   });
 
   document.addEventListener("keydown", function (e) {
-    if (waitEl) { if (e.key === "Escape") leaveWait(); return; }
+    if (waitEl) { if (e.key === "Escape" && !$("[data-done]", waitEl).disabled) closeDone(); return; }
     if (e.key === "Escape") {
       if (state.lightbox !== null) { closeLightbox(); return; }
       if (state.overlay) { closeOverlay(); return; }
@@ -1754,7 +1497,7 @@
   onScroll();
   loadConfig();
   updateCartBadges();
-  startTracking();
+  try { localStorage.removeItem("lpg-orders"); } catch (e) {} // left by the old order tracking
   renderInstallButton();
   scheduleInstall();
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {

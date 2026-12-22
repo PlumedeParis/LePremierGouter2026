@@ -1,7 +1,7 @@
 {
   "name": "Le Premier Goûter",
   "short_name": "Premier Goûter",
-  "description": "Douceurs & boissons — commandez et soyez prévenu quand c’est prêt.",
+  "description": "Douceurs & boissons — commandez votre goûter en ligne.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

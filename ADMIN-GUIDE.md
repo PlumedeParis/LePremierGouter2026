@@ -21,16 +21,9 @@ Click **Envoyer un e-mail de test** to check that each address gets the orders.
 
 Website: https://plumedeparis.github.io/LePremierGouter2026/
 
-## Commande prête 🔔
+## Les commandes
 
-1. Une commande arrive par e-mail. Dedans, ouvrez le lien **« 👉 En préparation / Prête »**.
-2. Touchez **👩‍🍳 En préparation** quand vous commencez, puis **✅ Marquer prête** quand c’est prêt.
-3. Après sa commande, le client reste sur une page d’attente avec une ligne « Envoyée → En préparation → Prête ». Il voit le changement tout de suite sur son téléphone, avec un son, une vibration et une notification. Il faut que le site ou l’appli soit ouvert chez lui.
-
-4. Après « Marquer prête », la page se ferme (ou dit que vous pouvez la fermer). Si vous rouvrez le lien : **« Commande récupérée »**.
-5. Le client peut annuler depuis sa page d’attente tant que ce n’est pas prêt. Le lien affiche alors **« Commande annulée »**.
-
-Pas de compte ni de clé : ça passe par des relais gratuits. Chaque commande a son propre lien secret.
+Quand un client envoie sa commande, vous la recevez par e-mail. Lui voit tout de suite **« Votre commande est prête ! Vous pouvez venir la chercher au bar. »** Il n’y a rien à valider.
 
 ## L’application
 

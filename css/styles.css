@@ -4702,148 +4702,7 @@ button,
   }
 }
 
-/* ---------- Order tracking ---------- */
-.track-title {
-  margin: 0 0 12px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--navy);
-}
-.track-steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: none;
-}
-.track-steps li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  color: var(--muted-light);
-}
-.track-steps li:not(:first-child):before {
-  content: "";
-  position: absolute;
-  top: 11px;
-  right: calc(50% + 15px);
-  left: calc(-50% + 15px);
-  height: 2px;
-  border-radius: 2px;
-  background: var(--line);
-}
-.track-steps li.is-done:before,
-.track-steps li.is-current:before {
-  background: var(--gold);
-}
-.track-dot {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--line-strong);
-  border-radius: 50%;
-  background: #fff;
-}
-.track-steps li.is-done,
-.track-steps li.is-current {
-  color: var(--navy);
-}
-.track-steps li.is-done .track-dot {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: #fff;
-}
-.track-steps li.is-current .track-dot {
-  border-color: var(--red);
-  background: var(--red);
-  color: #fff;
-  box-shadow: 0 0 0 0 #d9484366;
-  animation: trackPulse 1.8s ease-out infinite;
-}
-.track-steps li.is-current:last-child .track-dot {
-  border-color: #2f8f5b;
-  background: #2f8f5b;
-  animation: none;
-}
-@keyframes trackPulse {
-  0% { box-shadow: 0 0 0 0 #d9484366; }
-  80%, to { box-shadow: 0 0 0 10px #d9484300; }
-}
-/* Small pill bottom-left: the order's status while browsing */
-.track-pill {
-  position: fixed;
-  left: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  z-index: 360;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: calc(100% - 32px);
-  padding: 8px 16px 8px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--paper);
-  box-shadow: 0 18px 40px -18px #080d1c99;
-  color: var(--navy);
-  font-size: 12.5px;
-  text-align: left;
-  animation: mobileBarIn 0.5s var(--ease) both;
-}
-.track-pill > span:last-child {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-.track-pill strong {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.track-pill-dot {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--cream-2);
-  color: var(--navy);
-}
-.track-pill.is-preparing .track-pill-dot {
-  background: var(--red);
-  color: #fff;
-  animation: trackPulse 1.8s ease-out infinite;
-}
-.track-pill.is-ready {
-  background: #2f8f5b;
-  border-color: transparent;
-  color: #fff;
-}
-.track-pill.is-ready strong {
-  color: #ffffffb3;
-}
-.track-pill.is-ready .track-pill-dot {
-  background: #fff;
-  color: #2f8f5b;
-}
-@media (max-width: 640px) {
-  .track-pill {
-    left: 12px;
-    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-/* Waiting page: opens when an order is sent, progress line at the bottom */
+/* Order sent: "your order is ready, come and get it at the bar" */
 .wait-page {
   position: fixed;
   inset: 0;
@@ -4875,12 +4734,8 @@ button,
   height: 76px;
   margin-bottom: 20px;
   border-radius: 50%;
-  background: var(--navy);
-  color: var(--gold-light);
-  font-size: 36px;
-}
-.wait-page.is-ready .wait-icon {
   background: #e4f3ea;
+  font-size: 36px;
 }
 .wait-number {
   margin: 0 0 8px;
@@ -4924,79 +4779,6 @@ button,
   min-height: 48px;
   margin-top: 24px;
 }
-.wait-note {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 20px 0 0;
-  font-size: 13px;
-  color: var(--muted-strong);
-}
-.wait-back {
-  margin-top: 12px;
-  padding: 12px;
-  font-size: 13.5px;
-  color: var(--muted-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.wait-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 14px;
-}
-.wait-back.is-cancel {
-  color: var(--red-dark);
-}
-.wait-cancel {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 18px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--paper);
-}
-.wait-cancel p {
-  width: 100%;
-  margin: 0;
-  font-weight: 600;
-}
-.wait-main .wait-cancel .btn {
-  min-height: 44px;
-  margin: 0;
-}
-.wait-main .reserve-error {
-  margin-top: 16px;
-}
-.wait-page.is-cancelled .wait-icon {
-  background: var(--red);
-  color: #fff;
-}
-.wait-foot {
-  position: sticky;
-  bottom: 0;
-  padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line);
-  border-radius: 26px 26px 0 0;
-  background: var(--paper);
-  box-shadow: 0 -20px 40px -30px #080d1c80;
-  text-align: center;
-}
-.wait-foot .track-steps {
-  max-width: 480px;
-  margin: 0 auto;
-}
-.wait-hint {
-  min-height: 20px;
-  margin: 14px 0 0;
-  font-size: 13.5px;
-  color: var(--muted-strong);
-}
-
 @media (max-height: 700px) {
   .wait-main {
     padding-top: calc(16px + env(safe-area-inset-top, 0px));
@@ -5007,10 +4789,6 @@ button,
     height: 48px;
     margin-bottom: 10px;
     font-size: 24px;
-  }
-  .wait-icon svg {
-    width: 24px;
-    height: 24px;
   }
   .wait-main h2 {
     margin-bottom: 8px;
@@ -5025,17 +4803,6 @@ button,
   }
   .wait-main .btn {
     margin-top: 14px;
-  }
-  .wait-back {
-    margin-top: 2px;
-    padding: 9px;
-  }
-  .wait-foot {
-    padding-top: 14px;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  }
-  .wait-hint {
-    margin-top: 8px;
   }
 }
 
