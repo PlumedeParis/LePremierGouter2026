@@ -54,6 +54,24 @@
         "age": false,
         "en": "Gum",
         "pl": "Indisponible dans cette langue"
+      },
+      {
+        "fr": "Chips",
+        "age": false,
+        "en": "Crisps",
+        "pl": "Chipsy"
+      },
+      {
+        "fr": "Cacahuètes",
+        "age": false,
+        "en": "Peanuts",
+        "pl": "Orzeszki ziemne"
+      },
+      {
+        "fr": "Saucisson",
+        "age": false,
+        "en": "Dry sausage",
+        "pl": "Kiełbasa"
       }
     ]
   },
