@@ -876,7 +876,7 @@
       '<input type="email" name="email" value="' + esc(r.email) + '" placeholder="' + esc(T.reserve.emailPlaceholder) + '" autocomplete="email"></label></div>' +
       '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
       (r.error ? '<p class="reserve-error" role="alert">' + esc(r.error) + "</p>" : "") +
-      '<button type="submit" class="btn btn-primary reserve-submit"><span>' + esc(T.reserve.submit) + "</span>" + icon("ArrowRight", 18, { hidden: true }) + "</button>" +
+      '<button type="submit" class="btn btn-primary reserve-submit"><span>' + esc(submitLabel(T)) + "</span>" + icon("ArrowRight", 18, { hidden: true }) + "</button>" +
       '<p class="reserve-footnote">' + icon("CreditCard", 14, { hidden: true }) + esc(T.reserve.footnote) + "</p></form>";
   }
 
@@ -999,9 +999,17 @@
     }, 2000);
   }
 
+  function submitLabel(T) {
+    var n = cartCount();
+    return T.reserve.submit + (n ? " · " + itemsLabel(n, state.lang) : "");
+  }
+
   function refreshCart() {
+    var T = t();
     var box = $(".order-cart", overlayEl);
-    if (box) box.innerHTML = reserveCartHTML(t());
+    if (box) box.innerHTML = reserveCartHTML(T);
+    var label = $(".reserve-submit span", overlayEl);
+    if (label) label.textContent = submitLabel(T);
   }
 
   function bindReserve(focus) {
@@ -1241,6 +1249,18 @@
       else if (e.target.closest("[data-prev]")) stepLightbox(-1);
       else if (e.target.closest("[data-next]")) stepLightbox(1);
     });
+    // Phones: swipe left / right to change photo, swipe down to close
+    var touch = null;
+    lightboxEl.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 1) touch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    lightboxEl.addEventListener("touchend", function (e) {
+      if (!touch || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y;
+      touch = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) stepLightbox(dx < 0 ? 1 : -1);
+      else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.3) closeLightbox();
+    }, { passive: true });
     $(".app").appendChild(lightboxEl);
     if (focus) $("[data-close]", lightboxEl).focus();
   }
