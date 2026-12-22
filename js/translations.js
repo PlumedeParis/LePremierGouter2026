@@ -1242,7 +1242,9 @@ window.LPG_I18N = {
         "btn": "Installer",
         "later": "Plus tard",
         "ios": "Sur iPhone : touchez {share} Partager en bas de l’écran, puis « Sur l’écran d’accueil ».",
-        "iosOk": "Compris"
+        "iosOk": "Compris",
+        "top": "Installer l’app",
+        "other": "Ouvrez le menu de votre navigateur (⋮), puis touchez « Installer l’application » ou « Ajouter à l’écran d’accueil »."
       },
       "wait": {
         "title": "Votre commande a été envoyée",
@@ -1686,7 +1688,9 @@ window.LPG_I18N = {
         "btn": "Install",
         "later": "Later",
         "ios": "On iPhone: tap {share} Share at the bottom of the screen, then “Add to Home Screen”.",
-        "iosOk": "Got it"
+        "iosOk": "Got it",
+        "top": "Install the app",
+        "other": "Open your browser menu (⋮), then tap “Install app” or “Add to Home screen”."
       },
       "wait": {
         "title": "Your order has been sent",
@@ -2130,7 +2134,9 @@ window.LPG_I18N = {
         "btn": "Zainstaluj",
         "later": "Później",
         "ios": "Na iPhonie: dotknij {share} Udostępnij na dole ekranu, a potem „Do ekranu początkowego”.",
-        "iosOk": "Rozumiem"
+        "iosOk": "Rozumiem",
+        "top": "Zainstaluj aplikację",
+        "other": "Otwórz menu przeglądarki (⋮), a potem dotknij „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”."
       },
       "wait": {
         "title": "Twoje zamówienie zostało wysłane",

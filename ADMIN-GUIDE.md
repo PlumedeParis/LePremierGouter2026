@@ -31,6 +31,6 @@ Pas de compte ni de clé : ça passe par ntfy.sh, gratuit. Chaque commande a son
 
 ## L’application
 
-Le site s’installe comme une appli. Un petit encadré « Installez l’application » le propose aux visiteurs.
+Le site s’installe comme une appli. Un petit encadré « Installez l’application » le propose à chaque ouverture de la page, et un bouton **Installer l’app** reste tout en haut. Les deux disparaissent une fois l’appli installée.
 - **Android et ordinateur :** bouton **Installer**.
 - **iPhone :** Partager ⬆️, puis **Sur l’écran d’accueil**.

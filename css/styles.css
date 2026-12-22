@@ -5003,6 +5003,42 @@ button,
   }
 }
 
+/* "Installer l'app" button in the bar at the very top */
+.announce-install {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 28px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  position: relative;
+}
+/* Bigger tap area than the button looks */
+.announce-install:before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.announce .announce-install svg {
+  color: inherit;
+}
+.announce-inner:has(.announce-install) .announce-right {
+  margin-left: auto;
+}
+@media (max-width: 640px) {
+  .announce-inner:has(.announce-install) .announce-right {
+    display: none;
+  }
+}
+
 /* "Install the app" card */
 .install-card {
   position: fixed;

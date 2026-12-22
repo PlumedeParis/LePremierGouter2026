@@ -333,6 +333,8 @@
     state.lang = lang;
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     translatePage(lang);
+    renderInstallButton();
+    if (installEl) showInstall();
     if (state.mobileMenu) renderMobileMenu();
     if (state.overlay) renderOverlay();
     if (state.lightbox !== null) renderLightbox();
@@ -1365,7 +1367,8 @@
 
   /* ---------- Installable app ---------- */
 
-  var INSTALL_KEY = "lpg-install-later";
+  // The card comes back on every page load, and a button stays at the top, until the app is installed
+  var INSTALLED_KEY = "lpg-installed";
   var installEvent = null;
   var installEl = null;
   function isStandalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
@@ -1374,49 +1377,74 @@
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     installEvent = e;
-    scheduleInstall();
+    // The browser only offers this when the app is not installed (or was removed)
+    try { localStorage.removeItem(INSTALLED_KEY); } catch (er) {}
+    renderInstallButton();
+    if (installEl) showInstall();
+    else scheduleInstall();
   });
-  window.addEventListener("appinstalled", function () { hideInstall(); try { localStorage.setItem(INSTALL_KEY, String(Date.now() + 3650 * 864e5)); } catch (e) {} });
+  window.addEventListener("appinstalled", function () {
+    try { localStorage.setItem(INSTALLED_KEY, "1"); } catch (e) {}
+    installEvent = null;
+    hideInstall();
+    renderInstallButton();
+  });
+  function isInstalled() {
+    if (isStandalone()) return true;
+    try { return localStorage.getItem(INSTALLED_KEY) === "1"; } catch (e) { return false; }
+  }
+
+  // "Installer l'app" in the bar at the very top
+  function renderInstallButton() {
+    var btn = $(".announce-install"), bar = $(".announce-inner");
+    if (!bar || isInstalled()) { if (btn) btn.remove(); return; }
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "announce-install";
+      btn.addEventListener("click", function () { if (installEvent) promptInstall(); else showInstall(); });
+      bar.appendChild(btn);
+    }
+    btn.innerHTML = icon("Smartphone", 13, { hidden: true }) + esc(t().install.top);
+  }
+
+  function promptInstall() {
+    var ev = installEvent;
+    installEvent = null; // the browser accepts it only once
+    hideInstall();
+    ev.prompt();
+  }
 
   var installTimer = null;
   function scheduleInstall() {
-    if (installTimer || installEl || isStandalone()) return;
-    var later = 0;
-    try { later = +localStorage.getItem(INSTALL_KEY) || 0; } catch (e) {}
-    if (Date.now() < later) return;
-    if (!installEvent && !isIOS()) return;
+    if (installTimer || installEl || isInstalled()) return;
+    if (!installEvent && !isIOS() && !/android/i.test(navigator.userAgent)) return;
     installTimer = setTimeout(function tryShow() {
       if (state.overlay || state.lightbox !== null || state.mobileMenu || waitEl) { installTimer = setTimeout(tryShow, 3000); return; }
-      showInstall();
+      if (!installEl && !isInstalled()) showInstall();
     }, 4000);
   }
 
   function showInstall() {
     var T = t().install;
-    var ios = !installEvent && isIOS();
+    var manual = installEvent ? "" : isIOS() ? T.ios : T.other;
+    hideInstall();
     installEl = document.createElement("div");
     installEl.className = "install-card";
     installEl.setAttribute("role", "dialog");
     installEl.setAttribute("aria-label", T.title);
     installEl.innerHTML = '<img src="icons/icon-192.png" alt="" width="52" height="52">' +
       '<div class="install-copy"><strong>' + esc(T.title) + "</strong><p>" + esc(T.text) + "</p>" +
-      (ios ? '<p class="install-ios">' + esc(T.ios).replace("{share}", '<span class="install-share">' + icon("Share", 14) + "</span>") + "</p>" : "") +
+      (manual ? '<p class="install-ios">' + esc(manual).replace("{share}", '<span class="install-share">' + icon("Share", 14) + "</span>") + "</p>" : "") +
       '<div class="install-actions">' +
-      (ios ? '<button type="button" class="btn btn-primary btn-sm" data-install-later>' + esc(T.iosOk) + "</button>"
+      (manual ? '<button type="button" class="btn btn-primary btn-sm" data-install-later>' + esc(T.iosOk) + "</button>"
         : '<button type="button" class="btn btn-primary btn-sm" data-install>' + icon("Smartphone", 15, { hidden: true }) + esc(T.btn) + "</button>" +
           '<button type="button" class="btn btn-ghost btn-sm" data-install-later>' + esc(T.later) + "</button>") +
       "</div></div>" +
       '<button type="button" class="install-close" aria-label="' + esc(T.later) + '" data-install-later>' + icon("X", 16) + "</button>";
     installEl.addEventListener("click", function (e) {
-      if (e.target.closest("[data-install]") && installEvent) {
-        installEvent.prompt();
-        installEvent.userChoice.then(function () { installEvent = null; hideInstall(); });
-        return;
-      }
-      if (e.target.closest("[data-install-later]")) {
-        try { localStorage.setItem(INSTALL_KEY, String(Date.now() + 7 * 864e5)); } catch (er) {}
-        hideInstall();
-      }
+      if (e.target.closest("[data-install]") && installEvent) promptInstall();
+      else if (e.target.closest("[data-install-later]")) hideInstall();
     });
     $(".app").appendChild(installEl);
   }
@@ -1706,7 +1734,8 @@
   loadConfig();
   updateCartBadges();
   startTracking();
-  if (isIOS()) scheduleInstall();
+  renderInstallButton();
+  scheduleInstall();
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
