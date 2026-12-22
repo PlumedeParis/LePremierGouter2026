@@ -1136,9 +1136,11 @@
     return new URL("pret.html?o=" + topic + "&n=" + encodeURIComponent(number) + (name ? "&p=" + encodeURIComponent(name) : ""), location.href).href;
   }
 
+  function isOver(o) { return o.status === "ready" || o.status === "cancelled"; }
+
   function applyStatus(topic, status) {
     var o = findOrder(topic);
-    if (!o || STEPS.indexOf(status) <= STEPS.indexOf(o.status)) return;
+    if (!o || isOver(o) || STEPS.indexOf(status) <= STEPS.indexOf(o.status)) return;
     o.status = status;
     saveTracked();
     if (status === "ready") {
@@ -1156,7 +1158,7 @@
   }
 
   function listen(o) {
-    if (streams[o.topic] || o.status === "ready") return;
+    if (streams[o.topic] || isOver(o)) return;
     streams[o.topic] = LPG_LIVE.watch(o.topic, function (status) { applyStatus(o.topic, status); });
   }
   function stopListening(topic) { if (streams[topic]) { streams[topic].close(); delete streams[topic]; } }
@@ -1182,7 +1184,7 @@
     tracked.forEach(function (o) { listen(o); });
     // Coming back to the site: back to the waiting page, unless the customer chose to leave it
     var last = tracked[tracked.length - 1];
-    if (last && (last.status === "ready" || !last.left)) showWait(last);
+    if (last && (isOver(last) || !last.left)) showWait(last);
     renderTrackUI();
     requestWake();
   }
@@ -1191,7 +1193,7 @@
   function renderTrackUI() {
     if (waitOrder) renderWait();
     renderTrackPill();
-    if (!tracked.some(function (o) { return o.status !== "ready"; })) releaseWake();
+    if (tracked.every(isOver)) releaseWake();
   }
 
   function renderTrackPill() {
@@ -1219,8 +1221,10 @@
   var waitEl = null;
   var waitOrder = null;
   var waitSending = false;
+  var waitCancel = ""; // "", "ask", "sending" or "failed"
 
   function showWait(o, sending) {
+    if (waitOrder !== o) waitCancel = "";
     waitOrder = o;
     waitSending = !!sending;
     if (!waitEl) {
@@ -1233,6 +1237,9 @@
       waitEl.addEventListener("click", function (e) {
         if (e.target.closest("[data-notif]")) askNotifications();
         else if (e.target.closest("[data-leave]")) leaveWait();
+        else if (e.target.closest("[data-cancel]")) setCancel("ask");
+        else if (e.target.closest("[data-cancel-no]")) setCancel("");
+        else if (e.target.closest("[data-cancel-yes]")) cancelOrder();
       });
       $(".app").appendChild(waitEl);
     }
@@ -1244,35 +1251,70 @@
 
   function renderWait() {
     var o = waitOrder, T = t(), W = T.wait, rc = o.receipt || {};
-    var ready = o.status === "ready";
+    var ready = o.status === "ready", cancelled = o.status === "cancelled";
     var cur = STEPS.indexOf(o.status);
     var perm = "Notification" in window ? Notification.permission : "none";
     waitEl.className = "wait-page is-" + o.status + (waitSending ? " is-sending" : "");
     waitEl.innerHTML = '<div class="wait-main">' +
-      '<span class="wait-icon">' + (ready ? "🎉" : icon(o.status === "preparing" ? "ChefHat" : "Check", 34)) + "</span>" +
+      '<span class="wait-icon">' + (ready ? "🎉" : icon(cancelled ? "X" : o.status === "preparing" ? "ChefHat" : "Check", 34)) + "</span>" +
       '<p class="wait-number">' + esc(tr("pill", o.number)) + "</p>" +
-      '<h2 id="wait-title">' + esc(ready ? tr("readyTitle") : W.title) + "</h2>" +
-      '<p class="wait-text">' + esc(ready ? W.readyText : W.text) + "</p>" +
+      '<h2 id="wait-title">' + esc(ready ? tr("readyTitle") : cancelled ? W.cancelledTitle : W.title) + "</h2>" +
+      '<p class="wait-text">' + esc(ready ? W.readyText : cancelled ? W.cancelledText : W.text) + "</p>" +
       (rc.lines && rc.lines.length ? '<ul class="wait-items">' + rc.lines.map(function (l) { return "<li><strong>" + l.qty + " ×</strong> " + esc(l.name) + "</li>"; }).join("") + "</ul>" : "") +
       (ready ? '<button type="button" class="btn btn-primary" data-leave>' + esc(tr("readyBtn")) + "</button>"
+        : cancelled ? '<button type="button" class="btn btn-primary" data-leave>' + esc(W.back) + "</button>"
         : (perm === "default" ? '<button type="button" class="btn btn-primary" data-notif>' + icon("Bell", 17, { hidden: true }) + esc(tr("notifBtn")) + "</button>" : "") +
           (perm === "granted" ? '<p class="wait-note">' + icon("Bell", 14, { hidden: true }) + esc(tr("notifOn")) + "</p>" : "") +
           (perm === "denied" ? '<p class="wait-note">' + esc(tr("notifBlocked")) + "</p>" : "") +
-          (waitSending ? "" : '<button type="button" class="wait-back" data-leave>' + esc(W.back) + "</button>")) +
-      "</div>" +
+          (waitSending ? "" : cancelHTML(W))) +
+      "</div>" + (cancelled ? "" :
       '<div class="wait-foot"><p class="track-title">' + esc(W.where) + "</p>" +
       '<ol class="track-steps">' + STEPS.map(function (st, i) {
         var done = i < cur || (ready && i === cur);
         return '<li class="' + (i < cur ? "is-done" : i === cur ? "is-current" : "") + '"' + (i === cur ? ' aria-current="step"' : "") + '><span class="track-dot">' + (done ? icon("Check", 14) : "") + "</span>" +
           esc(i === 0 && waitSending ? W.sending : tr(st)) + "</li>";
       }).join("") + "</ol>" +
-      '<p class="wait-hint" role="status">' + esc(waitSending ? "" : W["hint" + o.status]) + "</p></div>";
+      '<p class="wait-hint" role="status">' + esc(waitSending ? "" : W["hint" + o.status]) + "</p></div>");
+  }
+
+  function cancelHTML(W) {
+    if (waitCancel === "ask" || waitCancel === "sending") {
+      var off = waitCancel === "sending" ? " disabled" : "";
+      return '<div class="wait-cancel" role="group" aria-label="' + esc(W.cancelAsk) + '"><p>' + esc(W.cancelAsk) + "</p>" +
+        '<button type="button" class="btn btn-primary btn-sm" data-cancel-yes' + off + ">" + esc(off ? W.cancelling : W.cancelYes) + "</button>" +
+        '<button type="button" class="btn btn-outline btn-sm" data-cancel-no' + off + ">" + esc(W.cancelNo) + "</button></div>";
+    }
+    return (waitCancel === "failed" ? '<p class="reserve-error" role="alert">' + esc(W.cancelFailed) + "</p>" : "") +
+      '<div class="wait-links"><button type="button" class="wait-back" data-leave>' + esc(W.back) + "</button>" +
+      '<button type="button" class="wait-back is-cancel" data-cancel>' + esc(W.cancel) + "</button></div>";
+  }
+
+  function setCancel(step) {
+    waitCancel = step;
+    renderWait();
+    var b = $(step === "ask" ? "[data-cancel-no]" : "[data-cancel]", waitEl);
+    if (b) b.focus();
+  }
+
+  // The house sees "Commande annulée" when it opens the link of the order e-mail
+  function cancelOrder() {
+    var o = waitOrder;
+    waitCancel = "sending";
+    renderWait();
+    LPG_LIVE.send(o.topic, "cancelled").then(function () {
+      stopListening(o.topic);
+      o.status = "cancelled";
+      saveTracked();
+      showWait(o);
+      renderTrackUI();
+    }).catch(function () { if (waitOrder === o && !isOver(o)) setCancel("failed"); });
   }
 
   function closeWait() {
     if (waitEl) { waitEl.remove(); waitEl = null; }
     waitOrder = null;
     waitSending = false;
+    waitCancel = "";
     syncLayers();
     renderTrackPill();
   }
@@ -1282,7 +1324,7 @@
     var o = waitOrder;
     if (!o || waitSending) return;
     closeWait();
-    if (o.status === "ready") { forgetOrder(o.topic); return; }
+    if (isOver(o)) { forgetOrder(o.topic); return; }
     o.left = true;
     saveTracked();
   }
@@ -1330,7 +1372,7 @@
   // Keeps the screen on while an order is being prepared (phones that allow it)
   var wakeLock = null;
   function requestWake() {
-    if (wakeLock || document.hidden || !navigator.wakeLock || !tracked.some(function (o) { return o.status !== "ready"; })) return;
+    if (wakeLock || document.hidden || !navigator.wakeLock || tracked.every(isOver)) return;
     navigator.wakeLock.request("screen").then(function (l) {
       wakeLock = l;
       l.addEventListener("release", function () { wakeLock = null; });

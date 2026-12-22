@@ -4940,6 +4940,42 @@ button,
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.wait-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 14px;
+}
+.wait-back.is-cancel {
+  color: var(--red-dark);
+}
+.wait-cancel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+}
+.wait-cancel p {
+  width: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+.wait-main .wait-cancel .btn {
+  min-height: 44px;
+  margin: 0;
+}
+.wait-main .reserve-error {
+  margin-top: 16px;
+}
+.wait-page.is-cancelled .wait-icon {
+  background: var(--red);
+  color: #fff;
+}
 .wait-foot {
   position: sticky;
   bottom: 0;

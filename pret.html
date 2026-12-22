@@ -22,6 +22,11 @@
       .k-btns .btn { width: 100%; min-height: 58px; justify-content: center; font-size: 17px; }
       .k-msg { min-height: 22px; margin: 16px 0 0; font-size: 14px; }
       .k-msg.err { color: #c43c37; }
+      .k-state { display: grid; place-items: center; width: 64px; height: 64px; margin: 4px auto 14px; border-radius: 50%; font-size: 30px; color: #fff; background: #2f8f5b; }
+      .is-cancelled .k-state { background: var(--red); }
+      .k-end h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 500; font-size: 2rem; line-height: 1.1; }
+      .k-end p { margin: 0; line-height: 1.55; opacity: 0.75; }
+      [hidden] { display: none !important; }
       .k-help { margin: 18px 0 0; font-size: 12.5px; opacity: 0.6; line-height: 1.5; }
     </style>
   </head>
@@ -31,6 +36,8 @@
       <p class="k-eyebrow">Côté maison</p>
       <h1 id="k-title">Commande</h1>
       <p class="k-who" id="k-who"></p>
+      <div class="k-end" id="k-end" role="status" hidden><span class="k-state" id="k-state" aria-hidden="true"></span><h2 id="k-end-title"></h2><p id="k-end-text"></p></div>
+      <div id="k-work">
       <ol class="k-steps" id="k-steps"><li data-s="received">Reçue</li><li data-s="preparing">En préparation</li><li data-s="ready">Prête</li></ol>
       <div class="k-btns">
         <button type="button" class="btn btn-ghost" data-set="preparing">👩‍🍳 En préparation</button>
@@ -38,6 +45,7 @@
       </div>
       <p class="k-msg" id="k-msg" role="status"></p>
       <p class="k-help">Le client est prévenu tout de suite sur son téléphone (son, vibration, notification), tant que le site ou l’appli est ouvert.</p>
+      </div>
     </main>
     <script src="js/live.js"></script>
     <script>
@@ -50,33 +58,73 @@
         if (!/^lpg-[a-z0-9]{8,40}$/.test(topic)) {
           $("#k-title").textContent = "Lien incomplet";
           $("#k-who").textContent = "Ouvrez le lien directement depuis l’e-mail de la commande.";
-          document.querySelectorAll("[data-set], #k-steps").forEach(function (b) { b.hidden = true; });
+          $("#k-work").hidden = true;
           return;
         }
         $("#k-title").innerHTML = number ? "Commande n°&nbsp;<span style=\"white-space:nowrap\">" + number.replace(/[<&"]/g, "") + "</span>" : "Commande";
         $("#k-who").textContent = name ? "Pour " + name : "";
-        function show(s) {
-          if (steps.indexOf(s) > steps.indexOf(status)) status = s;
-          document.querySelectorAll("#k-steps li").forEach(function (li) { li.classList.toggle("on", li.getAttribute("data-s") === status); });
-          $('[data-set="preparing"]').disabled = status !== "received";
-          $('[data-set="ready"]').disabled = status === "ready";
-          if (status === "ready") msg.textContent = "✓ C’est envoyé : le client voit « Prête ! »";
+        // Finished orders: no more buttons, just what happened
+        var ENDS = {
+          sent: ["✓", "C’est envoyé !", "Le client est prévenu. Vous pouvez fermer cette page."],
+          collected: ["✓", "Commande récupérée", "Cette commande est terminée."],
+          cancelled: ["✕", "Commande annulée", "Le client a annulé cette commande. Il n’y a rien à préparer."],
+        };
+        function end(kind) {
+          var t = ENDS[kind];
+          $(".k-card").classList.toggle("is-cancelled", kind === "cancelled");
+          $("#k-state").textContent = t[0];
+          $("#k-end-title").textContent = t[1];
+          $("#k-end-text").textContent = t[2];
+          $("#k-end").hidden = false;
+          $("#k-work").hidden = true;
         }
-        show("received");
-        // What was already sent for this order
-        LPG_LIVE.watch(topic, show);
+        var checked = false, sending = false, justSent = false;
+        function render() {
+          document.querySelectorAll("#k-steps li").forEach(function (li) { li.classList.toggle("on", li.getAttribute("data-s") === status); });
+          $('[data-set="preparing"]').disabled = !checked || sending || status !== "received";
+          $('[data-set="ready"]').disabled = !checked || sending;
+        }
+        function show(s) {
+          checked = true;
+          // A cancelled order stays cancelled, whatever else arrives
+          if (status !== "cancelled" && (s === "cancelled" || steps.indexOf(s) > steps.indexOf(status))) status = s;
+          render();
+          if (status === "cancelled") end("cancelled");
+          else if (status === "ready") end(justSent ? "sent" : "collected");
+        }
+        function ready() {
+          if (checked) return;
+          checked = true;
+          if (!sending) msg.textContent = "";
+          render();
+        }
+        msg.textContent = "Vérification de la commande…";
+        render();
+        // What already happened to this order, then live; without an answer the buttons open anyway
+        LPG_LIVE.watch(topic, show, ready);
+        setTimeout(ready, 6000);
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && justSent) { justSent = false; show(status); }
+        });
         document.addEventListener("click", function (e) {
           var b = e.target.closest("[data-set]");
           if (!b || b.disabled) return;
           var s = b.getAttribute("data-set");
-          b.disabled = true;
+          sending = true;
+          render();
           msg.className = "k-msg";
           msg.textContent = "Envoi…";
+          if (s === "ready") justSent = true;
           LPG_LIVE.send(topic, s).then(function () {
+            sending = false;
+            msg.textContent = s === "preparing" ? "✓ C’est envoyé : le client voit « En préparation »." : "";
             show(s);
-            if (s === "preparing") msg.textContent = "✓ C’est envoyé : le client voit « En préparation ».";
+            // Leave the other relays a moment to get it, then close. Some browsers refuse: the page then says it can be closed.
+            if (s === "ready" && status === "ready") setTimeout(function () { window.close(); }, 1500);
           }).catch(function () {
-            show(status);
+            sending = false;
+            justSent = false;
+            render();
             msg.className = "k-msg err";
             msg.textContent = navigator.onLine === false ? "Votre téléphone n’est pas connecté à Internet." : "Le message n’est pas parti. Réessayez, ou passez du Wi-Fi à la 4G/5G.";
           });

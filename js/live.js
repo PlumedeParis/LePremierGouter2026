@@ -1,5 +1,6 @@
 /*
  * Le Premier Goûter — live order status between the house (pret.html) and the customer's page.
+ * The house sends "preparing" and "ready"; the customer can send "cancelled".
  *
  * Free public MQTT relays, no account and no key. Three are used at once, so one can be down.
  * The secret in the order link never leaves the two devices: the relays only see a hashed
@@ -7,12 +8,13 @@
  * The relay keeps the last status ("retained"), so a page opened later still gets it.
  *
  *   LPG_LIVE.send(secret, "ready")   -> Promise, resolved once a relay has confirmed
- *   LPG_LIVE.watch(secret, callback) -> { check(), close() }
+ *   LPG_LIVE.watch(secret, callback, synced) -> { check(), close() }
+ *     synced (optional) is called once a relay has answered and its saved statuses have arrived
  */
 (function () {
   "use strict";
   var RELAYS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
-  var STATUSES = ["preparing", "ready"];
+  var STATUSES = ["preparing", "ready", "cancelled"];
   var enc = new TextEncoder(), dec = new TextDecoder();
 
   function hash(text) {
@@ -20,10 +22,11 @@
       return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
     });
   }
-  // Channel name and the two possible messages for an order
+  // Channel names and the possible messages for an order. Cancelling has its own channel, so that
+  // a "preparing" sent at the same moment can never overwrite it.
   function codes(secret) {
-    return Promise.all([hash("lpg|channel|" + secret)].concat(STATUSES.map(function (s) { return hash("lpg|" + s + "|" + secret); }))).then(function (h) {
-      return { topic: "lepremiergouter/" + h[0].slice(0, 40), messages: h.slice(1) };
+    return Promise.all([hash("lpg|channel|" + secret), hash("lpg|cancel|" + secret)].concat(STATUSES.map(function (s) { return hash("lpg|" + s + "|" + secret); }))).then(function (h) {
+      return { topics: h.slice(0, 2).map(function (x) { return "lepremiergouter/" + x.slice(0, 40); }), messages: h.slice(2) };
     });
   }
 
@@ -67,6 +70,7 @@
           var t = (body[0] << 8) | body[1], skip = (head >> 1) & 3 ? 2 : 0;
           on.message(dec.decode(new Uint8Array(body.slice(2 + t + skip))));
         } else if (type === 4 && on.ack) on.ack();
+        else if (type === 9 && on.subscribed) on.subscribed();
       }
     };
     ws.onerror = ws.onclose = close;
@@ -81,7 +85,7 @@
           var ok = false;
           var conn = connect(url, {
             // Kept by the relay (retain), confirmed on arrival (QoS 1)
-            ready: function (ws) { ws.send(packet(0x33, str(c.topic).concat([0, 1], Array.from(enc.encode(c.messages[STATUSES.indexOf(status)]))))); },
+            ready: function (ws) { ws.send(packet(0x33, str(c.topics[status === "cancelled" ? 1 : 0]).concat([0, 1], Array.from(enc.encode(c.messages[STATUSES.indexOf(status)]))))); },
             ack: function () { ok = true; done = true; resolve(); conn.close(); },
             close: function () { clearTimeout(timer); if (!--left && !done && !ok) reject(new Error("no relay")); },
           });
@@ -91,13 +95,14 @@
     });
   }
 
-  function watch(secret, onStatus) {
+  function watch(secret, onStatus, synced) {
     var stopped = false, conns = [], timers = [], c = null;
     function open(i) {
       if (stopped || !c || conns[i]) return;
       clearTimeout(timers[i]);
       conns[i] = connect(RELAYS[i], {
-        ready: function (ws) { ws.send(packet(0x82, [0, 1].concat(str(c.topic), [1]))); },
+        ready: function (ws) { ws.send(packet(0x82, [0, 1].concat(str(c.topics[0]), [1], str(c.topics[1]), [1]))); },
+        subscribed: function () { if (synced) setTimeout(function () { if (synced && !stopped) synced(); synced = null; }, 600); },
         message: function (m) { var k = c.messages.indexOf(m); if (k !== -1 && !stopped) onStatus(STATUSES[k]); },
         close: function () { conns[i] = null; if (!stopped) timers[i] = setTimeout(function () { open(i); }, 5000); },
       });

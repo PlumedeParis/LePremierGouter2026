@@ -1234,7 +1234,8 @@ window.LPG_I18N = {
         "readyTitle": "Votre commande est prête !",
         "readyText": "Commande n° {n} — venez la chercher, bon goûter !",
         "readyBtn": "Super, merci !",
-        "pill": "Commande n° {n}"
+        "pill": "Commande n° {n}",
+        "cancelled": "Annulée"
       },
       "install": {
         "title": "Installez l’application",
@@ -1255,7 +1256,15 @@ window.LPG_I18N = {
         "hintpreparing": "Votre commande est en préparation…",
         "hintready": "C’est prêt !",
         "back": "Revenir au site",
-        "where": "Où en est ma commande"
+        "where": "Où en est ma commande",
+        "cancel": "Annuler la commande",
+        "cancelAsk": "Annuler cette commande ?",
+        "cancelYes": "Oui, annuler",
+        "cancelNo": "Non, la garder",
+        "cancelling": "Annulation…",
+        "cancelFailed": "L’annulation n’est pas partie. Vérifiez votre connexion et réessayez.",
+        "cancelledTitle": "Votre commande est annulée",
+        "cancelledText": "Vous pouvez en passer une nouvelle quand vous voulez."
       }
     },
     "en": {
@@ -1680,7 +1689,8 @@ window.LPG_I18N = {
         "readyTitle": "Your order is ready!",
         "readyText": "Order no. {n} — come and get it, enjoy!",
         "readyBtn": "Great, thanks!",
-        "pill": "Order no. {n}"
+        "pill": "Order no. {n}",
+        "cancelled": "Cancelled"
       },
       "install": {
         "title": "Install the app",
@@ -1701,7 +1711,15 @@ window.LPG_I18N = {
         "hintpreparing": "Your order is being prepared…",
         "hintready": "It is ready!",
         "back": "Back to the site",
-        "where": "Where is my order"
+        "where": "Where is my order",
+        "cancel": "Cancel the order",
+        "cancelAsk": "Cancel this order?",
+        "cancelYes": "Yes, cancel",
+        "cancelNo": "No, keep it",
+        "cancelling": "Cancelling…",
+        "cancelFailed": "The cancellation was not sent. Check your connection and try again.",
+        "cancelledTitle": "Your order is cancelled",
+        "cancelledText": "You can place a new one whenever you like."
       }
     },
     "pl": {
@@ -2126,7 +2144,8 @@ window.LPG_I18N = {
         "readyTitle": "Twoje zamówienie jest gotowe!",
         "readyText": "Zamówienie nr {n} — zapraszamy po odbiór, smacznego!",
         "readyBtn": "Super, dziękuję!",
-        "pill": "Zamówienie nr {n}"
+        "pill": "Zamówienie nr {n}",
+        "cancelled": "Anulowane"
       },
       "install": {
         "title": "Zainstaluj aplikację",
@@ -2147,7 +2166,15 @@ window.LPG_I18N = {
         "hintpreparing": "Twoje zamówienie jest w przygotowaniu…",
         "hintready": "Gotowe!",
         "back": "Wróć na stronę",
-        "where": "Gdzie jest moje zamówienie"
+        "where": "Gdzie jest moje zamówienie",
+        "cancel": "Anuluj zamówienie",
+        "cancelAsk": "Anulować to zamówienie?",
+        "cancelYes": "Tak, anuluj",
+        "cancelNo": "Nie, zostaw",
+        "cancelling": "Anulowanie…",
+        "cancelFailed": "Anulowanie nie zostało wysłane. Sprawdź połączenie i spróbuj ponownie.",
+        "cancelledTitle": "Twoje zamówienie jest anulowane",
+        "cancelledText": "Nowe zamówienie możesz złożyć w każdej chwili."
       }
     }
   },
