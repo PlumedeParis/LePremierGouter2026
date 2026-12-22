@@ -1,4 +1,62 @@
 {
+  "products": {
+    "croquer": [
+      {
+        "fr": "Petit Écolier",
+        "age": false,
+        "en": "Petit Écolier",
+        "pl": "Petit Écolier"
+      },
+      {
+        "fr": "Ferrero Rocher",
+        "age": false,
+        "en": "Ferrero Rocher",
+        "pl": "Ferrero Rocher"
+      },
+      {
+        "fr": "Mikado",
+        "age": false,
+        "en": "Mikado",
+        "pl": "Mikado"
+      },
+      {
+        "fr": "Kinder Bueno",
+        "age": false,
+        "en": "Kinder Bueno",
+        "pl": "Kinder Bueno"
+      },
+      {
+        "fr": "Kinder Chocolate",
+        "age": false,
+        "en": "Kinder Chocolate",
+        "pl": "Kinder Chocolate"
+      },
+      {
+        "fr": "Mandarines",
+        "age": false,
+        "en": "Mandarins",
+        "pl": "Mandarynki"
+      },
+      {
+        "fr": "Oranges",
+        "age": false,
+        "en": "Oranges",
+        "pl": "Pomarańcze"
+      },
+      {
+        "fr": "Glace à la pommo",
+        "age": false,
+        "en": "Apple Ice cream",
+        "pl": "Indisponible dans cette mangue"
+      },
+      {
+        "fr": "Chewing gum menthe",
+        "age": false,
+        "en": "Gum",
+        "pl": "Indisponible dans cette langue"
+      }
+    ]
+  },
   "orders": {
     "recipients": [
       {
