@@ -16,7 +16,7 @@ or upload the folder to any static host (GitHub Pages, Netlify, OVH, etc.).
 | `js/translations.js` | English and Polish texts for the page (`page`), and every pop-up text in FR/EN/PL (`ui`). |
 | `js/icons.js` | The icons (Lucide) the pop-ups use. |
 | `site-config.json` | Everything saved from the admin panel (changed texts, products, photos, order e-mails, admin code check). |
-| `js/mail.js` | Sends the order e-mails (FormSubmit, or Web3Forms for an address that has a key). |
+| `js/mail.js` | Sends the order e-mails with Web3Forms. |
 | `updates/`, `.github/` | Where the admin panel drops its saves, and the GitHub workflow that applies them and publishes the site. |
 | `admin.html`, `js/admin.js`, `css/admin.css` | The admin panel. |
 | `images/`, `fonts/`, `favicon.svg` | Photos, fonts (Cormorant Garamond and Manrope, Latin subsets) and icon. |
@@ -34,14 +34,14 @@ or upload the folder to any static host (GitHub Pages, Netlify, OVH, etc.).
 ## Reservations
 
 Each reservation is:
-- e-mailed to every order address chosen in the admin panel (`js/mail.js`), for free and without any key, through
-  [FormSubmit](https://formsubmit.co). The first message to a new address is an "Activate Form" e-mail: click its button once.
-  An address can also get an optional [Web3Forms](https://web3forms.com) key (like Printables.Paris): then Web3Forms is used
-  first, with FormSubmit as a backup.
+- e-mailed to every order address chosen in the admin panel (`js/mail.js`), through the free service
+  [Web3Forms](https://web3forms.com) (the same as Printables.Paris). Each address needs its own Web3Forms key:
+  on web3forms.com, type the address under "Create your Access Key" and paste the key you receive next to the address
+  in **Admin panel → E-mails des commandes**. An address without a key receives nothing (the panel shows a warning).
 - still posted to the original Google Form too (see `FORM_ID` at the top of `js/main.js`).
 
 If no e-mail can be sent, the customer sees an error and can try again.
-In the panel, **E-mails des commandes → Envoyer un e-mail de test** checks each address and says what to do.
+In the panel, **E-mails des commandes → Envoyer un e-mail de test** checks each address.
 
 ## Admin panel
 

@@ -1,12 +1,10 @@
 /*
  * Le Premier Goûter — sends the reservation e-mails (used by the site and by the admin "test" button).
  *
- * Two free services, no server needed:
- *   - FormSubmit (formsubmit.co): no key, no account. The very first message to an address sends
- *     an "Activate Form" e-mail to that address; click the button inside it once and it works for good.
- *   - Web3Forms (web3forms.com): used instead for an address that has a Web3Forms key (optional).
+ * Uses Web3Forms (web3forms.com, free, no server needed). Each address has its own access key,
+ * created for free on web3forms.com; an address without a key receives nothing.
  *
- * LPG_MAIL.send(recipients, mail) → Promise of [{ email, ok, via, activation, error }]
+ * LPG_MAIL.send(recipients, mail) → Promise of [{ email, ok, noKey, error }]
  *   recipients: [{ email, key }]   mail: { subject, name, replyTo, lines: [[label, value], ...], honey }
  */
 (function () {
@@ -44,18 +42,7 @@
     };
     if (EMAIL_RE.test(mail.replyTo || "")) body.email = mail.replyTo;
     return postJSON("https://api.web3forms.com/submit", body).then(function (res) {
-      return { email: r.email, via: "Web3Forms", ok: !!res.success, error: res.success ? "" : res.message || "" };
-    });
-  }
-
-  function viaFormSubmit(r, mail) {
-    var body = { _subject: mail.subject, _template: "table", _captcha: "false", _honey: mail.honey || "" };
-    mail.lines.forEach(function (l) { body[l[0]] = l[1]; });
-    if (EMAIL_RE.test(mail.replyTo || "")) body._replyto = mail.replyTo;
-    return postJSON("https://formsubmit.co/ajax/" + encodeURIComponent(r.email), body).then(function (res) {
-      var ok = res.success === true || res.success === "true";
-      var msg = String(res.message || "");
-      return { email: r.email, via: "FormSubmit", ok: ok, activation: !ok && /activat/i.test(msg), error: ok ? "" : msg };
+      return { email: r.email, ok: !!res.success, error: res.success ? "" : res.message || "" };
     });
   }
 
@@ -64,16 +51,8 @@
       .map(function (r) { return typeof r === "string" ? { email: r, key: "" } : { email: String((r && r.email) || "").trim(), key: String((r && r.key) || "").trim() }; })
       .filter(function (r) { return EMAIL_RE.test(r.email); });
     return Promise.all(list.map(function (r) {
-      var first = KEY_RE.test(r.key) ? viaWeb3Forms : viaFormSubmit;
-      return first(r, mail)
-        .catch(function (e) { return { email: r.email, ok: false, error: e.message || String(e) }; })
-        .then(function (res) {
-          // Web3Forms failed: try FormSubmit as a backup (and the other way round)
-          if (res.ok || res.activation) return res;
-          var second = first === viaWeb3Forms ? viaFormSubmit : KEY_RE.test(r.key) ? viaWeb3Forms : null;
-          if (!second) return res;
-          return second(r, mail).catch(function () { return res; }).then(function (b) { return b.ok || b.activation ? b : res; });
-        });
+      if (!KEY_RE.test(r.key)) return Promise.resolve({ email: r.email, ok: false, noKey: true, error: "" });
+      return viaWeb3Forms(r, mail).catch(function (e) { return { email: r.email, ok: false, error: e.message || String(e) }; });
     }));
   }
 

@@ -837,8 +837,8 @@
     ].join("\n");
   }
 
-  // E-mails the reservation to the addresses set in the admin panel (js/mail.js: FormSubmit, or Web3Forms
-  // for an address that has a key). Resolves to true if at least one e-mail went out, null if none is set.
+  // E-mails the reservation with Web3Forms (js/mail.js) to the addresses set in the admin panel.
+  // Resolves to true if at least one e-mail went out, null if no address has a key.
   var SEND_TEXT = {
     fr: { sending: "Envoi en cours…", failed: "L’envoi a échoué. Vérifiez votre connexion et réessayez." },
     en: { sending: "Sending…", failed: "Sending failed. Please check your connection and try again." },
@@ -866,8 +866,8 @@
         ["Envoyé depuis", location.href],
       ],
     }).then(function (results) {
-      // An address still waiting for its one-time activation click counts as sent for the customer
-      return results.length ? results.some(function (r) { return r.ok || r.activation; }) : null;
+      var tried = results.filter(function (r) { return !r.noKey; });
+      return tried.length ? tried.some(function (r) { return r.ok; }) : null;
     });
   }
 

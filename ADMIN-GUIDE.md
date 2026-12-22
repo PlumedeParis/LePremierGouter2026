@@ -14,8 +14,8 @@ No key, nothing to set up: you only need to be logged in to the site's GitHub ac
 **With a new photo:** in step 6 a file is downloaded instead. Click **Ouvrir GitHub**, drag the file into the GitHub page,
 then click **Commit changes**.
 
-**E-mails:** in **E-mails des commandes**, click **Envoyer un e-mail de test** to check that each address gets the orders.
-A new address first receives an "Activate Form" e-mail: click **Activate Form** once.
+**E-mails:** in **E-mails des commandes**, each address needs its free Web3Forms key (get it on web3forms.com).
+Click **Envoyer un e-mail de test** to check that each address gets the orders.
 
 **To put the website back like at the start:** Admin panel, then **Réglages**, then **Réinitialiser le site**.
 

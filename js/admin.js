@@ -23,7 +23,7 @@
   var MAX_URL = 7000;
   var CONFIG_PATH = "site-config.json";
   var KDF_ITERATIONS = 600000;
-  // Order e-mails (js/mail.js): FormSubmit without key, or Web3Forms when an address has a key (optional)
+  // Order e-mails (js/mail.js) go through Web3Forms (free): each address has its own key, created on web3forms.com
   var ORIGINAL_RECIPIENTS = [
     { email: "llorenz.oliver.fouchet@gmail.com", key: "4de633fe-65e2-4a3f-bd13-d02d50620c67" },
     { email: "ayfouchet@gmail.com", key: "" },
@@ -515,25 +515,24 @@
   /* ---------- E-mails ---------- */
 
   function emailsHTML() {
-    return "<h2>E-mails des commandes</h2><p class=\"adm-intro\">Chaque réservation faite sur le site est envoyée par e-mail à ces adresses. " +
-      "<strong>Aucune clé n’est nécessaire</strong> : ajoutez l’adresse, cliquez sur <strong>Enregistrer</strong>, puis sur <strong>Envoyer un e-mail de test</strong>.</p>" +
-      '<div class="adm-notice"><strong>Nouvelle adresse ?</strong> Le premier e-mail reçu s’appelle « Activate Form » (FormSubmit) : ' +
-      "ouvrez-le et cliquez sur <strong>Activate Form</strong>, une seule fois. Ensuite, les commandes arrivent normalement.</div>" +
+    return "<h2>E-mails des commandes</h2><p class=\"adm-intro\">Chaque réservation faite sur le site est envoyée par e-mail à ces adresses, " +
+      "grâce au service gratuit Web3Forms. Chaque adresse a besoin de sa <strong>clé Web3Forms</strong>. Cliquez sur <strong>Enregistrer</strong> après un changement.</p>" +
+      '<div class="adm-notice"><strong>Obtenir la clé d’une adresse (1 minute) :</strong> ouvrez <a href="https://web3forms.com" target="_blank" rel="noopener">web3forms.com</a>, ' +
+      "tapez l’adresse dans « Create your Access Key », validez, puis ouvrez l’e-mail reçu sur cette adresse : il contient la clé " +
+      "(du type <code>4de633fe-65e2-…</code>). Collez-la à côté de l’adresse.</div>" +
       (state.recipients.length ? "" : '<div class="adm-notice">⚠️ Aucune adresse : les commandes ne seront envoyées à personne.</div>') +
       '<div class="adm-emails">' + state.recipients.map(function (r, i) {
-        return '<div class="adm-email-block"><div class="adm-email">' +
+        var warn = '<p class="adm-key-warn"' + (isKey(r.key) ? " hidden" : "") + ">⚠️ Pas de clé valide : cette adresse ne reçoit rien pour l’instant.</p>";
+        return '<div class="adm-email-block"><div class="adm-email adm-email--key">' +
           '<input type="email" value="' + esc(r.email) + '" data-email="' + i + '" aria-label="Adresse e-mail">' +
-          '<button type="button" class="adm-icon-btn is-danger" data-email-remove="' + i + '" title="Retirer">✕</button></div>' +
-          '<details class="adm-key"' + (r.key ? " open" : "") + '><summary>Option : clé Web3Forms' + (isKey(r.key) ? " ✓" : "") + "</summary>" +
-          '<input type="text" value="' + esc(r.key) + '" data-key="' + i + '" placeholder="facultatif — ex. 4de633fe-65e2-4a3f-bd13-d02d50620c67" aria-label="Clé Web3Forms (facultatif)" spellcheck="false">' +
-          "</details></div>";
+          '<input type="text" value="' + esc(r.key) + '" data-key="' + i + '" placeholder="Clé Web3Forms" aria-label="Clé Web3Forms" spellcheck="false">' +
+          '<button type="button" class="adm-icon-btn is-danger" data-email-remove="' + i + '" title="Retirer">✕</button></div>' + warn + "</div>";
       }).join("") + "</div>" +
-      '<form class="adm-add-row" id="email-add"><input type="email" id="email-new" placeholder="nouvelle.adresse@exemple.fr">' +
-      '<button type="submit" class="adm-small-btn">+ Ajouter</button></form>' +
+      '<form class="adm-add-row adm-add-row--key" id="email-add"><input type="email" id="email-new" placeholder="nouvelle.adresse@exemple.fr">' +
+      '<input type="text" id="key-new" placeholder="Clé Web3Forms" spellcheck="false"><button type="submit" class="adm-small-btn">+ Ajouter</button></form>' +
       '<p class="adm-error" id="email-error" hidden></p>' +
       '<section class="adm-card adm-test"><h3>Vérifier que ça marche</h3><p class="adm-muted">Envoie tout de suite un e-mail de test à chaque adresse de la liste ci-dessus.</p>' +
-      '<button type="button" class="btn btn-primary btn-sm" id="email-test">📨 Envoyer un e-mail de test</button><div id="email-test-result"></div></section>' +
-      '<p class="adm-muted adm-small">Option avancée : une clé Web3Forms (gratuite, sur web3forms.com) rend l’envoi à une adresse encore plus fiable. Sans clé, tout marche quand même.</p>';
+      '<button type="button" class="btn btn-primary btn-sm" id="email-test">📨 Envoyer un e-mail de test</button><div id="email-test-result"></div></section>';
   }
 
   /* ---------- Security ---------- */
@@ -591,7 +590,11 @@
       return;
     }
     if (t.hasAttribute("data-email")) { state.recipients[+t.getAttribute("data-email")].email = t.value.trim(); refreshSaveButton(); }
-    if (t.hasAttribute("data-key")) { state.recipients[+t.getAttribute("data-key")].key = t.value.trim(); refreshSaveButton(); }
+    if (t.hasAttribute("data-key")) {
+      state.recipients[+t.getAttribute("data-key")].key = t.value.trim();
+      t.closest(".adm-email-block").querySelector(".adm-key-warn").hidden = isKey(t.value);
+      refreshSaveButton();
+    }
   });
 
   main.addEventListener("change", function (e) {
@@ -663,9 +666,11 @@
     e.preventDefault();
     if (e.target.id === "email-add") {
       var input = $("#email-new"), err = $("#email-error");
-      var v = input.value.trim();
+      var v = input.value.trim(), k = $("#key-new").value.trim();
       if (!isEmail(v)) { err.textContent = "Adresse e-mail invalide."; err.hidden = false; return; }
-      if (!state.recipients.some(function (r) { return r.email === v; })) state.recipients.push({ email: v, key: "" });
+      if (k && !isKey(k)) { err.textContent = "Cette clé Web3Forms n’a pas le bon format (ex. : 4de633fe-65e2-4a3f-bd13-d02d50620c67)."; err.hidden = false; return; }
+      var found = state.recipients.filter(function (r) { return r.email === v; })[0];
+      if (found) found.key = k || found.key; else state.recipients.push({ email: v, key: k });
       refreshSaveButton();
       render();
       $("#email-new").focus();
@@ -841,11 +846,10 @@
     }).then(function (results) {
       e.target.disabled = false;
       out.innerHTML = '<ul class="adm-test-list">' + results.map(function (r) {
-        if (r.ok) return '<li class="is-ok">✅ <strong>' + esc(r.email) + "</strong> : envoyé (" + esc(r.via) + "). Regardez la boîte de réception (et les spams).</li>";
-        if (r.activation) return '<li class="is-warn">📩 <strong>' + esc(r.email) + "</strong> : un e-mail « Activate Form » vient d’être envoyé à cette adresse. " +
-          "Ouvrez-le et cliquez sur le bouton <strong>Activate Form</strong> une seule fois, puis refaites le test.</li>";
+        if (r.ok) return '<li class="is-ok">✅ <strong>' + esc(r.email) + "</strong> : envoyé. Regardez la boîte de réception (et les spams).</li>";
+        if (r.noKey) return '<li class="is-warn">🔑 <strong>' + esc(r.email) + "</strong> : pas de clé Web3Forms, donc rien n’est envoyé. Ajoutez sa clé (voir plus haut).</li>";
         return '<li class="is-bad">❌ <strong>' + esc(r.email) + "</strong> : pas envoyé" + (r.error ? " (" + esc(r.error) + ")" : "") +
-          ". Réessayez dans quelques minutes, ou ajoutez une clé Web3Forms à cette adresse.</li>";
+          ". Vérifiez la clé, ou réessayez dans quelques minutes.</li>";
       }).join("") + "</ul>";
     });
   });

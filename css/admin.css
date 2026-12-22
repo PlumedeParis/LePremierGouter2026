@@ -546,28 +546,36 @@
 
 /* ---------- E-mails ---------- */
 .adm-emails {
-  max-width: 640px;
+  max-width: 760px;
 }
-.adm-key {
-  margin: 4px 0 8px 4px;
+.adm-email--key,
+.adm-add-row--key {
+  grid-template-columns: 1fr 1fr auto;
+  max-width: 760px;
+}
+.adm-key-warn {
+  margin: 4px 0 0;
   font-size: 12.5px;
-  color: var(--muted);
+  color: var(--red-dark);
 }
-.adm-key summary {
-  cursor: pointer;
-  width: max-content;
+.adm-notice code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 12.5px;
 }
-.adm-key input {
-  margin-top: 6px;
-  width: 100%;
-  max-width: 420px;
+@media (max-width: 700px) {
+  .adm-email--key,
+  .adm-add-row--key {
+    grid-template-columns: 1fr;
+  }
 }
 .adm-notice a {
   color: var(--blue);
 }
 .adm-test {
   margin-top: 22px;
-  max-width: 640px;
+  max-width: 760px;
   display: grid;
   gap: 10px;
   justify-items: start;
