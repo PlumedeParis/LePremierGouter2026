@@ -1174,7 +1174,7 @@
     installEl.className = "install-card";
     installEl.setAttribute("role", "dialog");
     installEl.setAttribute("aria-label", T.title);
-    installEl.innerHTML = '<img src="icons/logo-192.png" alt="" width="52" height="52">' +
+    installEl.innerHTML = '<img src="icons/round-192.png" alt="" width="52" height="52">' +
       '<div class="install-copy"><strong>' + esc(T.title) + "</strong><p>" + esc(T.text) + "</p>" +
       (manual ? '<p class="install-ios">' + esc(manual).replace("{share}", '<span class="install-share">' + icon("Share", 14) + "</span>") + "</p>" : "") +
       '<div class="install-actions">' +

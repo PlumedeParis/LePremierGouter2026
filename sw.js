@@ -1,8 +1,8 @@
 /* Le Premier Goûter — makes the site installable as an app and works offline with the last copy.
  * Pages and settings: network first (always fresh), saved copy when offline.
  * Images, fonts, styles: saved copy first. Web3Forms, Google: never touched. */
-var CACHE = "lpg-v7";
-var CORE = ["./", "index.html", "css/styles.css", "js/icons.js", "js/translations.js", "js/mail.js", "js/main.js", "site-config.json", "icons/logo-192.png"];
+var CACHE = "lpg-v8";
+var CORE = ["./", "index.html", "css/styles.css", "js/icons.js", "js/translations.js", "js/mail.js", "js/main.js", "site-config.json", "icons/round-192.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).catch(function () {}));
@@ -18,7 +18,7 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  var fresh = req.mode === "navigate" || /\.(html|json|js|css)$/.test(url.pathname) || url.pathname.endsWith("/");
+  var fresh = req.mode === "navigate" || /\.(html|json|webmanifest|js|css)$/.test(url.pathname) || url.pathname.indexOf("/icons/") !== -1 || url.pathname.endsWith("/");
   if (fresh) {
     // "no-cache": always ask the server, or the browser may show a copy up to 10 minutes old
     e.respondWith(fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(function (res) {
