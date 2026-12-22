@@ -14,15 +14,15 @@ window.LPG_I18N = {
     },
     "t2": {
       "en": [
-        "A look inside the house"
+        "The house is open"
       ],
       "pl": [
-        "Podgląd domu"
+        "Dom jest otwarty"
       ]
     },
     "t3": {
-      "en": "Reservations open soon",
-      "pl": "Rezerwacje wkrótce"
+      "en": "Order your goûter online",
+      "pl": "Zamów podwieczorek online"
     },
     "t4": {
       "en": [
@@ -74,10 +74,10 @@ window.LPG_I18N = {
     },
     "t15": {
       "en": [
-        "Reserve"
+        "Order"
       ],
       "pl": [
-        "Rezerwuj"
+        "Zamów"
       ]
     },
     "a16": {
@@ -111,15 +111,15 @@ window.LPG_I18N = {
       ]
     },
     "t20": {
-      "en": "Generous sweet bites and bright, joyful drinks, made to feel like a little pause. In this preview, everything is free — and reservations are quietly getting ready.",
-      "pl": "Hojne słodkości i pełne blasku napoje, pomyślane jako chwila wytchnienia. W tym podglądzie wszystko jest darmowe, a rezerwacje powoli się szykują."
+      "en": "Generous sweet bites and bright, joyful drinks, made to feel like a little pause. The house is open: order online, everything is on us.",
+      "pl": "Hojne słodkości i pełne blasku napoje, pomyślane jako chwila wytchnienia. Dom jest otwarty: zamawiaj online, wszystko na koszt domu."
     },
     "t21": {
       "en": [
-        "Reserve a treat"
+        "Order a treat"
       ],
       "pl": [
-        "Zarezerwuj coś słodkiego"
+        "Zamów coś słodkiego"
       ]
     },
     "t22": {
@@ -148,10 +148,10 @@ window.LPG_I18N = {
     },
     "t25": {
       "en": [
-        "Reservations soon"
+        "Orders are open"
       ],
       "pl": [
-        "Rezerwacje wkrótce"
+        "Zamówienia otwarte"
       ]
     },
     "a26": {
@@ -163,8 +163,8 @@ window.LPG_I18N = {
       "pl": "Robione z miłością • Od pierwszego dnia • "
     },
     "t28": {
-      "en": "Preview · On us",
-      "pl": "Podgląd · Na koszt domu"
+      "en": "Open · On us",
+      "pl": "Otwarte · Na koszt domu"
     },
     "t29": {
       "en": "Everything is free",
@@ -216,10 +216,10 @@ window.LPG_I18N = {
     },
     "t36": {
       "en": [
-        "Reservations opening soon"
+        "Orders are open"
       ],
       "pl": [
-        "Rezerwacje wkrótce"
+        "Zamówienia otwarte"
       ]
     },
     "t37": {
@@ -264,10 +264,10 @@ window.LPG_I18N = {
     },
     "t42": {
       "en": [
-        "Reservations opening soon"
+        "Orders are open"
       ],
       "pl": [
-        "Rezerwacje wkrótce"
+        "Zamówienia otwarte"
       ]
     },
     "t43": {
@@ -284,10 +284,10 @@ window.LPG_I18N = {
     },
     "t45": {
       "en": [
-        "Preview · On us"
+        "Open · On us"
       ],
       "pl": [
-        "Podgląd · Na koszt domu"
+        "Otwarte · Na koszt domu"
       ]
     },
     "t46": {
@@ -463,15 +463,15 @@ window.LPG_I18N = {
       "pl": "Twój słodki moment w trzech krokach."
     },
     "t80": {
-      "en": "Reservations are being prepared. For now, the button simply shows you how they will feel.",
-      "pl": "Rezerwacje są w przygotowaniu. Na razie przycisk pokazuje tylko, jak będą wyglądać."
+      "en": "Choose, order, enjoy: your goûter is ready in three simple steps.",
+      "pl": "Wybierz, zamów, delektuj się: podwieczorek gotowy w trzech krokach."
     },
     "t81": {
       "en": [
-        "Reserve a treat"
+        "Order a treat"
       ],
       "pl": [
-        "Zarezerwuj coś słodkiego"
+        "Zamów coś słodkiego"
       ]
     },
     "t82": {
@@ -483,20 +483,20 @@ window.LPG_I18N = {
       "pl": "Coś do schrupania, coś do sączenia albo jedno i drugie."
     },
     "t84": {
-      "en": "Save your moment",
-      "pl": "Zarezerwuj chwilę"
+      "en": "Place your order",
+      "pl": "Złóż zamówienie"
     },
     "t85": {
-      "en": "Reservations open soon. The form is already waiting for you to take a peek.",
-      "pl": "Rezerwacje otwieramy wkrótce. Formularz już czeka, żebyś mógł mu się przyjrzeć."
+      "en": "Add your treats, say when, and it goes straight to the house.",
+      "pl": "Dodaj słodkości, wybierz porę i gotowe — zamówienie trafia prosto do domu."
     },
     "t86": {
       "en": "Enjoy — it’s on us",
       "pl": "Delektuj się — na koszt domu"
     },
     "t87": {
-      "en": "During the preview, everything is free. No payment and no bank card.",
-      "pl": "W podglądzie wszystko jest darmowe. Bez płatności i bez karty."
+      "en": "Everything is free. No payment and no bank card.",
+      "pl": "Wszystko jest darmowe. Bez płatności i bez karty."
     },
     "t88": {
       "en": [
@@ -615,48 +615,48 @@ window.LPG_I18N = {
       "pl": "Może się zastanawiasz…"
     },
     "t112": {
-      "en": "Everything you need to know before your first visit — and a little about how this preview works.",
-      "pl": "Wszystko, co warto wiedzieć przed pierwszą wizytą — i kilka słów o tym, jak działa ten podgląd."
+      "en": "Everything you need to know before your next visit.",
+      "pl": "Wszystko, co warto wiedzieć przed kolejną wizytą."
     },
     "t113": {
       "en": "A gentle reminder",
       "pl": "Małe przypomnienie"
     },
     "t114": {
-      "en": "During the preview, everything is free and nothing will be charged. Reservations are not active yet.",
-      "pl": "W podglądzie wszystko jest darmowe i nic nie zostanie policzone. Rezerwacje nie są jeszcze aktywne."
+      "en": "Everything is free and nothing will be charged. Your order goes straight to the house.",
+      "pl": "Wszystko jest darmowe i nic nie zostanie policzone. Twoje zamówienie trafia prosto do domu."
     },
     "t115": {
       "en": "Is it really free?",
       "pl": "Czy to naprawdę jest darmowe?"
     },
     "t116": {
-      "en": "Yes. During the preview, everything is on us. We will not ask for payment or for your card details.",
-      "pl": "Tak. W podglądzie wszystko jest na koszt domu. Nie poprosimy o płatność ani o dane karty."
+      "en": "Yes. Everything is on us. We will not ask for payment or for your card details.",
+      "pl": "Tak. Wszystko jest na koszt domu. Nie poprosimy o płatność ani o dane karty."
     },
     "t117": {
-      "en": "Can I reserve a treat yet?",
-      "pl": "Czy mogę już zarezerwować coś słodkiego?"
+      "en": "How do I order?",
+      "pl": "Jak złożyć zamówienie?"
     },
     "t118": {
-      "en": "Not yet. The reservation button is here to show you the experience that is coming. The form opens, but nothing is saved for now.",
-      "pl": "Jeszcze nie. Przycisk rezerwacji pokazuje, jak będzie działać. Formularz się otwiera, ale na razie nic nie zapisujemy."
+      "en": "Click “Order”, add your treats and drinks, choose the day and time, then send. The house receives your order straight away and you see the confirmation on screen.",
+      "pl": "Kliknij „Zamów”, dodaj słodkości i napoje, wybierz dzień i godzinę, a potem wyślij. Dom od razu dostaje zamówienie, a Ty widzisz potwierdzenie na ekranie."
     },
     "t119": {
-      "en": "When do reservations open?",
-      "pl": "Kiedy otwieracie rezerwacje?"
+      "en": "When are you open?",
+      "pl": "Kiedy jesteście otwarci?"
     },
     "t120": {
-      "en": "The house is polishing the final details. We will announce the opening right here, so do come back soon.",
-      "pl": "Dom dopracowuje ostatnie szczegóły. O otwarciu poinformujemy właśnie tutaj, więc zajrzyj do nas wkrótce."
+      "en": "Every day, from goûter time. Online orders are open at any hour.",
+      "pl": "Codziennie, od pory podwieczorku. Zamówienia online przyjmujemy o każdej porze."
     },
     "t121": {
       "en": "Is there a menu with prices?",
       "pl": "Czy jest karta i ceny?"
     },
     "t122": {
-      "en": "No prices: everything is free during the preview. The cards in “The experience” section open the menu with our treats and drinks. The coffee list arrives soon.",
-      "pl": "Bez cen: podczas podglądu wszystko jest darmowe. Karty w sekcji „Doświadczenie” otwierają kartę z naszymi słodkościami i napojami. Lista kaw pojawi się wkrótce."
+      "en": "No prices: everything is free. The cards in “The experience” section open the menu with our treats, drinks and coffees.",
+      "pl": "Bez cen: wszystko jest darmowe. Karty w sekcji „Doświadczenie” otwierają kartę z naszymi słodkościami, napojami i kawą."
     },
     "t123": {
       "en": "How do I change the site language?",
@@ -667,12 +667,12 @@ window.LPG_I18N = {
       "pl": "Otwórz Ustawienia (ikonka zębatki w prawym górnym rogu) i wybierz francuski, angielski lub polski. Wybór zapisze się na tym urządzeniu."
     },
     "t125": {
-      "en": "Where will you be?",
-      "pl": "Gdzie będziecie?"
+      "en": "Where can I find you?",
+      "pl": "Gdzie was znaleźć?"
     },
     "t126": {
-      "en": "The house will open in Odos, Quartier Nord, at 18 rue Concorde. Opening hours will be announced very soon.",
-      "pl": "Dom otworzy się w Odos, w dzielnicy Quartier Nord, przy 18 rue Concorde. Godziny otwarcia podamy już wkrótce."
+      "en": "The house is in Odos, Quartier Nord, at 18 rue Concorde. Open every day, from goûter time.",
+      "pl": "Dom znajduje się w Odos, w dzielnicy Quartier Nord, przy 18 rue Concorde. Otwarte codziennie, od pory podwieczorku."
     },
     "t127": {
       "en": [
@@ -683,12 +683,12 @@ window.LPG_I18N = {
       ]
     },
     "t128": {
-      "en": "The house is settling into Odos.",
-      "pl": "Dom powstaje w Odos."
+      "en": "The house awaits you in Odos.",
+      "pl": "Dom czeka na Ciebie w Odos."
     },
     "t129": {
-      "en": "We are preparing a little haven where the scent of warm butter meets the clink of spoons. Find us in the heart of the Quartier Nord, at 18 rue Concorde — here is a sketch of the neighbourhood.",
-      "pl": "Szykujemy małą przystań, w której zapach ciepłego masła spotka się z dźwiękiem łyżeczek. Znajdziesz nas w sercu Quartier Nord, przy 18 rue Concorde — a na razie zobacz szkic okolicy."
+      "en": "A little haven where the scent of warm butter meets the clink of spoons. Find us in the heart of the Quartier Nord, at 18 rue Concorde.",
+      "pl": "Mała przystań, w której zapach ciepłego masła spotyka się z dźwiękiem łyżeczek. Znajdziesz nas w sercu Quartier Nord, przy 18 rue Concorde."
     },
     "t130": {
       "en": "Address",
@@ -707,20 +707,20 @@ window.LPG_I18N = {
       "pl": "Dzisiaj"
     },
     "t134": {
-      "en": "Online preview — reservations opening soon",
-      "pl": "Podgląd online — rezerwacje wkrótce"
+      "en": "Open — online orders",
+      "pl": "Otwarte — zamówienia online"
     },
     "t135": {
       "en": [
-        "Reserve a treat"
+        "Order a treat"
       ],
       "pl": [
-        "Zarezerwuj coś słodkiego"
+        "Zamów coś słodkiego"
       ]
     },
     "t136": {
-      "en": "Opening soon",
-      "pl": "Otwarcie wkrótce"
+      "en": "Open",
+      "pl": "Otwarte"
     },
     "t137": {
       "en": "Sweet treats and drinks for little cravings and big moments.",
@@ -759,8 +759,8 @@ window.LPG_I18N = {
       "pl": "Zajrzyj szybko"
     },
     "t146": {
-      "en": "Reserve a treat",
-      "pl": "Zarezerwuj coś słodkiego"
+      "en": "Order a treat",
+      "pl": "Zamów coś słodkiego"
     },
     "t147": {
       "en": "Search",
@@ -772,10 +772,10 @@ window.LPG_I18N = {
     },
     "t149": {
       "en": [
-        "Preview website — no orders, no payments."
+        "Online orders — everything is free, no payment."
       ],
       "pl": [
-        "Strona podglądowa — bez zamówień i płatności."
+        "Zamówienia online — wszystko darmowe, bez płatności."
       ]
     },
     "t150": {
@@ -804,10 +804,10 @@ window.LPG_I18N = {
     },
     "t154": {
       "en": [
-        "Reserve"
+        "Order"
       ],
       "pl": [
-        "Rezerwuj"
+        "Zamów"
       ]
     }
   },
@@ -815,11 +815,11 @@ window.LPG_I18N = {
     "fr": {
       "meta": {
         "title": "Le Premier Goûter — Douceurs & boissons",
-        "description": "Le Premier Goûter, maison de douceurs et de boissons. Découvrez l’aperçu : tout est offert, les réservations arrivent bientôt."
+        "description": "Le Premier Goûter, maison de douceurs et de boissons. La maison est ouverte : commandez votre goûter en ligne, tout est offert."
       },
       "announce": {
-        "badge": "Aperçu de la maison",
-        "text": "Les réservations ouvrent bientôt",
+        "badge": "La maison est ouverte",
+        "text": "Commandez votre goûter en ligne",
         "free": "Tout est offert"
       },
       "nav": {
@@ -830,8 +830,8 @@ window.LPG_I18N = {
         "galerie": "En images",
         "faq": "Questions",
         "trouver": "Nous trouver",
-        "reserve": "Réserver une douceur",
-        "reserveShort": "Réserver",
+        "reserve": "Commander une douceur",
+        "reserveShort": "Commander",
         "search": "Rechercher",
         "settings": "Réglages",
         "openMenu": "Ouvrir le menu",
@@ -843,20 +843,20 @@ window.LPG_I18N = {
         "title1": "Le premier",
         "titleItalic": "goûter",
         "title2": "de la journée.",
-        "text": "Des douceurs généreuses et des boissons lumineuses, imaginées comme une parenthèse. Pour cet aperçu, tout est offert — et les réservations se préparent tout doucement.",
-        "ctaPrimary": "Réserver une douceur",
+        "text": "Des douceurs généreuses et des boissons lumineuses, imaginées comme une parenthèse. La maison est ouverte : commandez en ligne, tout est offert.",
+        "ctaPrimary": "Commander une douceur",
         "ctaSecondary": "Découvrir la maison",
         "imageAlt": "Croissant doré saupoudré de sucre glace sur fond sombre",
         "badgeTop": "Fait avec amour",
         "badgeBottom": "Depuis le premier jour",
-        "cardTag": "Aperçu · Offert",
+        "cardTag": "Ouvert · Offert",
         "cardTitle": "Tout est offert",
         "cardText": "Pas de carte bancaire, pas de note. Juste le plaisir de la pause.",
         "caption": "Le goûter, notre art de vivre.",
         "perks": [
           "Sans paiement",
           "Tout est offert",
-          "Réservations bientôt"
+          "Commandes ouvertes"
         ]
       },
       "marquee": [
@@ -864,7 +864,7 @@ window.LPG_I18N = {
         "Boissons faites maison",
         "Tout est offert",
         "Des recettes avec du cœur",
-        "Réservations bientôt",
+        "Commandes ouvertes",
         "Le goûter, notre art de vivre"
       ],
       "story": {
@@ -922,8 +922,8 @@ window.LPG_I18N = {
         "ritual": {
           "eyebrow": "Le rituel",
           "title": "Votre pause douceur, en trois temps.",
-          "text": "La réservation est en préparation. Pour l’instant, le bouton vous montre simplement à quoi elle ressemblera.",
-          "cta": "Réserver une douceur",
+          "text": "Choisissez, commandez, savourez : votre goûter est prêt en trois gestes.",
+          "cta": "Commander une douceur",
           "steps": [
             {
               "number": "1",
@@ -932,29 +932,29 @@ window.LPG_I18N = {
             },
             {
               "number": "2",
-              "title": "Réservez votre instant",
-              "text": "Les réservations ouvrent bientôt. Le formulaire est déjà prêt à être admiré."
+              "title": "Passez commande",
+              "text": "Ajoutez vos douceurs, dites quand, et c’est envoyé à la maison."
             },
             {
               "number": "3",
               "title": "Savourez, c’est offert",
-              "text": "Pendant l’aperçu, tout est gratuit. Sans paiement, sans carte bancaire."
+              "text": "Tout est gratuit. Sans paiement, sans carte bancaire."
             }
           ]
         }
       },
       "menu": {
-        "eyebrow": "La carte — Aperçu",
+        "eyebrow": "La carte",
         "title": "La carte",
         "subtitle": "Les douceurs à croquer, les boissons à siroter, et le café.",
         "openLabel": "Voir la carte",
         "close": "Fermer la carte",
         "tabsLabel": "Catégories de la carte",
-        "emptyTitle": "La liste arrive bientôt.",
-        "emptyText": "Cette famille se remplit bientôt. Les douceurs et boissons des autres onglets sont déjà là.",
+        "emptyTitle": "Rien pour l’instant.",
+        "emptyText": "Cette famille est vide pour le moment. Les douceurs et boissons des autres onglets vous attendent.",
         "freeTag": "Offert",
         "ageNote": "Réservé aux adultes.",
-        "note": "Aperçu — tout est offert, sans prix et sans paiement.",
+        "note": "Tout est offert, sans prix et sans paiement. Touchez + pour ajouter à votre commande.",
         "categories": [
           {
             "id": "croquer",
@@ -1016,7 +1016,8 @@ window.LPG_I18N = {
             "keywords": "cafe café coffee caffe boissons chaudes the thé carte menu",
             "items": []
           }
-        ]
+        ],
+        "orderCta": "Commander"
       },
       "gallery": {
         "eyebrow": "03 — En images",
@@ -1062,29 +1063,29 @@ window.LPG_I18N = {
       "faq": {
         "eyebrow": "04 — Questions",
         "title": "Vous vous demandez peut-être…",
-        "intro": "Tout ce qu’il faut savoir avant votre première visite — et quelques mots sur cet aperçu.",
+        "intro": "Tout ce qu’il faut savoir avant votre prochaine visite.",
         "asideTitle": "Un petit rappel tout doux",
-        "asideText": "Pendant l’aperçu, tout est offert et rien ne vous sera facturé. Les réservations ne sont pas encore actives.",
+        "asideText": "Tout est offert et rien ne vous sera facturé. Votre commande arrive directement à la maison.",
         "items": [
           {
             "id": "gratuit",
             "q": "Est-ce que c’est vraiment gratuit ?",
-            "a": "Oui. Pendant la prévisualisation, tout est offert. Aucun paiement n’est demandé et aucune carte bancaire n’est nécessaire."
+            "a": "Oui. Tout est offert. Aucun paiement n’est demandé et aucune carte bancaire n’est nécessaire."
           },
           {
             "id": "reserver",
-            "q": "Puis-je déjà réserver une douceur ?",
-            "a": "Pas encore. Le bouton de réservation est là pour vous montrer l’expérience à venir. Le formulaire s’ouvre, mais aucune demande n’est enregistrée pour l’instant."
+            "q": "Comment passer commande ?",
+            "a": "Cliquez sur « Commander », ajoutez vos douceurs et boissons, choisissez le jour et l’heure, puis envoyez. La maison reçoit votre commande tout de suite et vous voyez la confirmation à l’écran."
           },
           {
             "id": "ouverture",
-            "q": "Quand les réservations ouvrent-elles ?",
-            "a": "La maison peaufine les derniers détails. L’ouverture sera annoncée ici même, alors revenez vite faire un tour."
+            "q": "Quand êtes-vous ouverts ?",
+            "a": "Tous les jours, dès l’heure du goûter. Les commandes en ligne sont ouvertes à toute heure."
           },
           {
             "id": "produits",
             "q": "Y a-t-il une carte et des prix ?",
-            "a": "Aucun prix : tout est offert pendant l’aperçu. Les cartes de la section « L’expérience » ouvrent la carte avec nos douceurs et nos boissons. La liste café arrive bientôt."
+            "a": "Aucun prix : tout est offert. Les cartes de la section « L’expérience » ouvrent la carte avec nos douceurs, nos boissons et nos cafés."
           },
           {
             "id": "langue",
@@ -1093,26 +1094,26 @@ window.LPG_I18N = {
           },
           {
             "id": "adresse",
-            "q": "Où allez-vous vous installer ?",
-            "a": "La maison ouvrira à Odos, Quartier Nord, au 18 rue Concorde. Les horaires seront dévoilés très bientôt."
+            "q": "Où vous trouver ?",
+            "a": "La maison est à Odos, Quartier Nord, au 18 rue Concorde. Ouverte tous les jours, dès l’heure du goûter."
           }
         ]
       },
       "find": {
         "eyebrow": "05 — Nous trouver",
-        "title": "La maison s’installe à Odos.",
-        "text": "Nous préparons un écrin où l’odeur du beurre chaud rencontrera le tintement des cuillères. Retrouvez-nous au cœur du Quartier Nord, au 18 rue Concorde — le quartier se dessine déjà.",
+        "title": "La maison vous attend à Odos.",
+        "text": "Un écrin où l’odeur du beurre chaud rencontre le tintement des cuillères. Retrouvez-nous au cœur du Quartier Nord, au 18 rue Concorde.",
         "addressLabel": "Adresse",
         "addressValue": "ODOS Quartier Nord, rue Concorde 18",
         "hoursLabel": "Horaires",
         "hoursValue": "Tous les jours, dès l’heure du goûter",
         "previewLabel": "Aujourd’hui",
-        "previewValue": "Aperçu en ligne — réservations bientôt",
+        "previewValue": "Ouvert — commandes en ligne",
         "pinLabel": "Odos · Quartier Nord",
-        "mapBadge": "Ouverture bientôt",
+        "mapBadge": "Ouvert",
         "mapTitle": "Rue Concorde 18",
         "mapText": "Quartier Nord, Odos.",
-        "cta": "Réserver une douceur",
+        "cta": "Commander une douceur",
         "streets": [
           "Rue Concorde",
           "Quartier Nord",
@@ -1124,7 +1125,7 @@ window.LPG_I18N = {
         "explore": "Explorer",
         "help": "Un coup d’œil",
         "languages": "Langues",
-        "preview": "Site de prévisualisation — aucune commande, aucun paiement.",
+        "preview": "Commandes en ligne — tout est offert, aucun paiement.",
         "rights": "Tous droits réservés.",
         "top": "Haut de page",
         "photos": "Photos : Unsplash"
@@ -1135,7 +1136,7 @@ window.LPG_I18N = {
         "suggestionsTitle": "Essayez par exemple",
         "suggestions": [
           "offert",
-          "réserver",
+          "commander",
           "langue",
           "adresse"
         ],
@@ -1146,12 +1147,12 @@ window.LPG_I18N = {
         "typeFaq": "Question",
         "typeAction": "Raccourci",
         "typeMenu": "Carte",
-        "actionReserve": "Réserver une douceur",
-        "actionReserveSub": "Ouvrir le formulaire d’aperçu",
+        "actionReserve": "Commander une douceur",
+        "actionReserveSub": "Ouvrir le formulaire de commande",
         "actionSettings": "Réglages & langues",
         "actionSettingsSub": "Changer la langue, réduire les animations",
         "noResults": "Aucun résultat pour « {query} »",
-        "noResultsHint": "Essayez un mot plus simple, comme « offert », « réserver » ou « langue ».",
+        "noResultsHint": "Essayez un mot plus simple, comme « offert », « commander » ou « langue ».",
         "hintNavigate": "Naviguer",
         "hintEnter": "Ouvrir",
         "hintClose": "Fermer",
@@ -1165,30 +1166,24 @@ window.LPG_I18N = {
         "comfortTitle": "Confort de visite",
         "reduceMotion": "Réduire les animations",
         "reduceMotionText": "Calme les mouvements et les transitions.",
-        "previewTitle": "Mode aperçu",
-        "previewText": "Les réservations ne sont pas encore actives. Rien ne sera enregistré ni facturé.",
+        "previewTitle": "Commandes",
+        "previewText": "Les commandes sont ouvertes. Rien ne vous sera facturé.",
         "close": "Fermer les réglages",
         "saved": "Votre choix est enregistré sur cet appareil."
       },
       "reserve": {
-        "eyebrow": "Aperçu — formulaire de démonstration",
-        "title": "Réserver une douceur",
-        "notice": "La réservation est envoyée à notre formulaire Google. Vous verrez la confirmation à l’écran.",
+        "eyebrow": "Commande en ligne",
+        "title": "Commander une douceur",
+        "notice": "Votre commande est envoyée directement à la maison. Vous verrez la confirmation à l’écran.",
         "leftTitle": "Votre pause douceur",
         "leftText": "Un petit moment rien qu’à vous, pensé pour être simple, généreux et sans mauvaise surprise.",
         "perks": [
           "Tout est offert",
           "Aucun paiement demandé",
-          "Envoyé à notre formulaire"
+          "Confirmation immédiate"
         ],
-        "wantLabel": "Votre envie",
-        "wants": [
-          "À croquer",
-          "À siroter",
-          "Les deux"
-        ],
-        "orderLabel": "Ce que vous voulez",
-        "orderPlaceholder": "Petit Écolier, Coca-Cola Zero, 2 personnes…",
+        "orderLabel": "Une précision ?",
+        "orderPlaceholder": "Sans glaçons, une bougie pour l’anniversaire…",
         "peopleLabel": "Nombre de personnes",
         "whenLabel": "Quand ?",
         "when": [
@@ -1203,23 +1198,35 @@ window.LPG_I18N = {
         "optionalLabel": "facultatif",
         "decrease": "Retirer une personne",
         "increase": "Ajouter une personne",
-        "submit": "Envoyer la réservation",
-        "footnote": "Aucun paiement • Envoyé au formulaire",
-        "soonTitle": "Réservation envoyée !",
-        "soonText": "Votre réservation a bien été enregistrée dans notre formulaire. Aucun paiement n’est demandé.",
-        "back": "Retour au formulaire",
+        "submit": "Envoyer la commande",
+        "footnote": "Aucun paiement • Confirmation immédiate",
+        "soonTitle": "Commande envoyée !",
+        "soonText": "Merci ! La maison a bien reçu votre commande. Rien à payer : il ne reste plus qu’à savourer.",
+        "back": "Nouvelle commande",
         "close": "Fermer",
-        "panelCaption": "Douceurs & boissons"
+        "panelCaption": "Douceurs & boissons",
+        "cartLabel": "Votre commande",
+        "cartHint": "Touchez + pour ajouter une douceur.",
+        "cartEmpty": "Rien pour l’instant : choisissez dans la carte ci-dessous.",
+        "timeLabel": "Heure",
+        "asap": "Dès que possible",
+        "errorEmpty": "Ajoutez au moins une douceur, ou écrivez ce que vous voulez.",
+        "errorName": "Indiquez votre prénom pour qu’on sache à qui servir la commande.",
+        "orderNumber": "Commande n°",
+        "summary": "Récapitulatif",
+        "add": "Ajouter",
+        "removeOne": "Retirer un",
+        "clear": "Tout retirer"
       }
     },
     "en": {
       "meta": {
         "title": "Le Premier Goûter — Sweet treats & drinks",
-        "description": "Le Premier Goûter, a house of sweet treats and drinks. Explore the preview: everything is free and reservations are opening soon."
+        "description": "Le Premier Goûter, a house of sweet treats and drinks. We are open: order your goûter online, everything is on us."
       },
       "announce": {
-        "badge": "A look inside the house",
-        "text": "Reservations open soon",
+        "badge": "The house is open",
+        "text": "Order your goûter online",
         "free": "Everything is free"
       },
       "nav": {
@@ -1230,8 +1237,8 @@ window.LPG_I18N = {
         "galerie": "Gallery",
         "faq": "Questions",
         "trouver": "Find us",
-        "reserve": "Reserve a treat",
-        "reserveShort": "Reserve",
+        "reserve": "Order a treat",
+        "reserveShort": "Order",
         "search": "Search",
         "settings": "Settings",
         "openMenu": "Open menu",
@@ -1243,20 +1250,20 @@ window.LPG_I18N = {
         "title1": "The first",
         "titleItalic": "treat",
         "title2": "of the day.",
-        "text": "Generous sweet bites and bright, joyful drinks, made to feel like a little pause. In this preview, everything is free — and reservations are quietly getting ready.",
-        "ctaPrimary": "Reserve a treat",
+        "text": "Generous sweet bites and bright, joyful drinks, made to feel like a little pause. The house is open: order online, everything is on us.",
+        "ctaPrimary": "Order a treat",
         "ctaSecondary": "Discover the house",
         "imageAlt": "Golden croissant dusted with powdered sugar against a dark background",
         "badgeTop": "Made with love",
         "badgeBottom": "Since the very first day",
-        "cardTag": "Preview · On us",
+        "cardTag": "Open · On us",
         "cardTitle": "Everything is free",
         "cardText": "No bank card, no bill. Just the pleasure of slowing down for a moment.",
         "caption": "A little treat, our way of life.",
         "perks": [
           "No payment",
           "Everything is free",
-          "Reservations soon"
+          "Orders are open"
         ]
       },
       "marquee": [
@@ -1264,7 +1271,7 @@ window.LPG_I18N = {
         "Drinks made in-house",
         "Everything is free",
         "Recipes made with heart",
-        "Reservations opening soon",
+        "Orders are open",
         "A little treat, our way of life"
       ],
       "story": {
@@ -1322,8 +1329,8 @@ window.LPG_I18N = {
         "ritual": {
           "eyebrow": "The ritual",
           "title": "Your sweet pause, in three little steps.",
-          "text": "Reservations are being prepared. For now, the button simply shows you how they will feel.",
-          "cta": "Reserve a treat",
+          "text": "Choose, order, enjoy: your goûter is ready in three simple steps.",
+          "cta": "Order a treat",
           "steps": [
             {
               "number": "1",
@@ -1332,29 +1339,29 @@ window.LPG_I18N = {
             },
             {
               "number": "2",
-              "title": "Save your moment",
-              "text": "Reservations open soon. The form is already waiting for you to take a peek."
+              "title": "Place your order",
+              "text": "Add your treats, say when, and it goes straight to the house."
             },
             {
               "number": "3",
               "title": "Enjoy — it’s on us",
-              "text": "During the preview, everything is free. No payment and no bank card."
+              "text": "Everything is free. No payment and no bank card."
             }
           ]
         }
       },
       "menu": {
-        "eyebrow": "The menu — Preview",
+        "eyebrow": "The menu",
         "title": "The menu",
         "subtitle": "Treats to bite into, drinks to sip, and coffee.",
         "openLabel": "View the list",
         "close": "Close the menu",
         "tabsLabel": "Menu categories",
-        "emptyTitle": "The list is coming soon.",
-        "emptyText": "This family fills up soon. The treats and drinks in the other tabs are already here.",
+        "emptyTitle": "Nothing here for now.",
+        "emptyText": "This family is empty for now. The treats and drinks in the other tabs are waiting for you.",
         "freeTag": "Free",
         "ageNote": "Adults only.",
-        "note": "Preview — everything is free, with no prices and no payment.",
+        "note": "Everything is free, with no prices and no payment. Tap + to add to your order.",
         "categories": [
           {
             "id": "croquer",
@@ -1416,7 +1423,8 @@ window.LPG_I18N = {
             "keywords": "coffee cafe café hot drinks tea menu",
             "items": []
           }
-        ]
+        ],
+        "orderCta": "Order"
       },
       "gallery": {
         "eyebrow": "03 — In pictures",
@@ -1462,29 +1470,29 @@ window.LPG_I18N = {
       "faq": {
         "eyebrow": "04 — Questions",
         "title": "You may be wondering…",
-        "intro": "Everything you need to know before your first visit — and a little about how this preview works.",
+        "intro": "Everything you need to know before your next visit.",
         "asideTitle": "A gentle reminder",
-        "asideText": "During the preview, everything is free and nothing will be charged. Reservations are not active yet.",
+        "asideText": "Everything is free and nothing will be charged. Your order goes straight to the house.",
         "items": [
           {
             "id": "gratuit",
             "q": "Is it really free?",
-            "a": "Yes. During the preview, everything is on us. We will not ask for payment or for your card details."
+            "a": "Yes. Everything is on us. We will not ask for payment or for your card details."
           },
           {
             "id": "reserver",
-            "q": "Can I reserve a treat yet?",
-            "a": "Not yet. The reservation button is here to show you the experience that is coming. The form opens, but nothing is saved for now."
+            "q": "How do I order?",
+            "a": "Click “Order”, add your treats and drinks, choose the day and time, then send. The house receives your order straight away and you see the confirmation on screen."
           },
           {
             "id": "ouverture",
-            "q": "When do reservations open?",
-            "a": "The house is polishing the final details. We will announce the opening right here, so do come back soon."
+            "q": "When are you open?",
+            "a": "Every day, from goûter time. Online orders are open at any hour."
           },
           {
             "id": "produits",
             "q": "Is there a menu with prices?",
-            "a": "No prices: everything is free during the preview. The cards in “The experience” section open the menu with our treats and drinks. The coffee list arrives soon."
+            "a": "No prices: everything is free. The cards in “The experience” section open the menu with our treats, drinks and coffees."
           },
           {
             "id": "langue",
@@ -1493,26 +1501,26 @@ window.LPG_I18N = {
           },
           {
             "id": "adresse",
-            "q": "Where will you be?",
-            "a": "The house will open in Odos, Quartier Nord, at 18 rue Concorde. Opening hours will be announced very soon."
+            "q": "Where can I find you?",
+            "a": "The house is in Odos, Quartier Nord, at 18 rue Concorde. Open every day, from goûter time."
           }
         ]
       },
       "find": {
         "eyebrow": "05 — Find us",
-        "title": "The house is settling into Odos.",
-        "text": "We are preparing a little haven where the scent of warm butter meets the clink of spoons. Find us in the heart of the Quartier Nord, at 18 rue Concorde — here is a sketch of the neighbourhood.",
+        "title": "The house awaits you in Odos.",
+        "text": "A little haven where the scent of warm butter meets the clink of spoons. Find us in the heart of the Quartier Nord, at 18 rue Concorde.",
         "addressLabel": "Address",
         "addressValue": "ODOS Quartier Nord, rue Concorde 18",
         "hoursLabel": "Opening hours",
         "hoursValue": "Every day, whenever the treat craving strikes",
         "previewLabel": "Today",
-        "previewValue": "Online preview — reservations opening soon",
+        "previewValue": "Open — online orders",
         "pinLabel": "Odos · Quartier Nord",
-        "mapBadge": "Opening soon",
+        "mapBadge": "Open",
         "mapTitle": "Rue Concorde 18",
         "mapText": "Quartier Nord, Odos.",
-        "cta": "Reserve a treat",
+        "cta": "Order a treat",
         "streets": [
           "Rue Concorde",
           "Quartier Nord",
@@ -1524,7 +1532,7 @@ window.LPG_I18N = {
         "explore": "Explore",
         "help": "A quick look",
         "languages": "Languages",
-        "preview": "Preview website — no orders, no payments.",
+        "preview": "Online orders — everything is free, no payment.",
         "rights": "All rights reserved.",
         "top": "Back to top",
         "photos": "Photos: Unsplash"
@@ -1535,7 +1543,7 @@ window.LPG_I18N = {
         "suggestionsTitle": "Try something like",
         "suggestions": [
           "free",
-          "reserve",
+          "order",
           "language",
           "address"
         ],
@@ -1546,12 +1554,12 @@ window.LPG_I18N = {
         "typeFaq": "Question",
         "typeAction": "Shortcut",
         "typeMenu": "Menu",
-        "actionReserve": "Reserve a treat",
-        "actionReserveSub": "Open the preview form",
+        "actionReserve": "Order a treat",
+        "actionReserveSub": "Open the order form",
         "actionSettings": "Settings & languages",
         "actionSettingsSub": "Change language, reduce motion",
         "noResults": "No results for “{query}”",
-        "noResultsHint": "Try a simpler word, such as “free”, “reserve” or “language”.",
+        "noResultsHint": "Try a simpler word, such as “free”, “order” or “language”.",
         "hintNavigate": "Navigate",
         "hintEnter": "Open",
         "hintClose": "Close",
@@ -1565,30 +1573,24 @@ window.LPG_I18N = {
         "comfortTitle": "Viewing comfort",
         "reduceMotion": "Reduce motion",
         "reduceMotionText": "Calms movement and transitions.",
-        "previewTitle": "Preview mode",
-        "previewText": "Reservations are not active yet. Nothing will be saved or charged.",
+        "previewTitle": "Orders",
+        "previewText": "Orders are open. Nothing will be charged.",
         "close": "Close settings",
         "saved": "Your choice is saved on this device."
       },
       "reserve": {
-        "eyebrow": "Preview — demo form",
-        "title": "Reserve a treat",
-        "notice": "The reservation is sent to our Google Form. You will see a confirmation on screen.",
+        "eyebrow": "Online order",
+        "title": "Order a treat",
+        "notice": "Your order goes straight to the house. You will see a confirmation on screen.",
         "leftTitle": "Your sweet pause",
         "leftText": "A little moment just for you, made to be simple, generous and free of surprises.",
         "perks": [
           "Everything is free",
           "No payment needed",
-          "Sent to our form"
+          "Instant confirmation"
         ],
-        "wantLabel": "What do you fancy?",
-        "wants": [
-          "Something to bite",
-          "Something to sip",
-          "A little of both"
-        ],
-        "orderLabel": "What you would like",
-        "orderPlaceholder": "Petit Écolier, Coca-Cola Zero, 2 people…",
+        "orderLabel": "Anything to add?",
+        "orderPlaceholder": "No ice, a candle for a birthday…",
         "peopleLabel": "Number of guests",
         "whenLabel": "When?",
         "when": [
@@ -1603,23 +1605,35 @@ window.LPG_I18N = {
         "optionalLabel": "optional",
         "decrease": "Remove one guest",
         "increase": "Add one guest",
-        "submit": "Send the reservation",
-        "footnote": "No payment • Sent to the form",
-        "soonTitle": "Reservation sent!",
-        "soonText": "Your reservation has been recorded in our form. No payment is needed.",
-        "back": "Back to the form",
+        "submit": "Send my order",
+        "footnote": "No payment • Instant confirmation",
+        "soonTitle": "Order sent!",
+        "soonText": "Thank you! The house has received your order. Nothing to pay — all that is left is to enjoy.",
+        "back": "New order",
         "close": "Close",
-        "panelCaption": "Sweet treats & drinks"
+        "panelCaption": "Sweet treats & drinks",
+        "cartLabel": "Your order",
+        "cartHint": "Tap + to add a treat.",
+        "cartEmpty": "Nothing yet: pick from the menu below.",
+        "timeLabel": "Time",
+        "asap": "As soon as possible",
+        "errorEmpty": "Add at least one treat, or write what you would like.",
+        "errorName": "Please add your first name so we know who the order is for.",
+        "orderNumber": "Order no.",
+        "summary": "Summary",
+        "add": "Add",
+        "removeOne": "Remove one",
+        "clear": "Clear all"
       }
     },
     "pl": {
       "meta": {
         "title": "Le Premier Goûter — Słodycze i napoje",
-        "description": "Le Premier Goûter, dom słodyczy i napojów. Zajrzyj do podglądu: wszystko jest darmowe, a rezerwacje otwieramy wkrótce."
+        "description": "Le Premier Goûter, dom słodyczy i napojów. Jesteśmy otwarci: zamów podwieczorek online, wszystko na koszt domu."
       },
       "announce": {
-        "badge": "Podgląd domu",
-        "text": "Rezerwacje wkrótce",
+        "badge": "Dom jest otwarty",
+        "text": "Zamów podwieczorek online",
         "free": "Wszystko jest darmowe"
       },
       "nav": {
@@ -1630,8 +1644,8 @@ window.LPG_I18N = {
         "galerie": "Galeria",
         "faq": "Pytania",
         "trouver": "Znajdź nas",
-        "reserve": "Zarezerwuj coś słodkiego",
-        "reserveShort": "Rezerwuj",
+        "reserve": "Zamów coś słodkiego",
+        "reserveShort": "Zamów",
         "search": "Szukaj",
         "settings": "Ustawienia",
         "openMenu": "Otwórz menu",
@@ -1643,20 +1657,20 @@ window.LPG_I18N = {
         "title1": "Pierwszy",
         "titleItalic": "słodki",
         "title2": "moment dnia.",
-        "text": "Hojne słodkości i pełne blasku napoje, pomyślane jako chwila wytchnienia. W tym podglądzie wszystko jest darmowe, a rezerwacje powoli się szykują.",
-        "ctaPrimary": "Zarezerwuj coś słodkiego",
+        "text": "Hojne słodkości i pełne blasku napoje, pomyślane jako chwila wytchnienia. Dom jest otwarty: zamawiaj online, wszystko na koszt domu.",
+        "ctaPrimary": "Zamów coś słodkiego",
         "ctaSecondary": "Poznaj nasz dom",
         "imageAlt": "Złocisty rogalik oprószony cukrem pudrem na ciemnym tle",
         "badgeTop": "Robione z miłością",
         "badgeBottom": "Od pierwszego dnia",
-        "cardTag": "Podgląd · Na koszt domu",
+        "cardTag": "Otwarte · Na koszt domu",
         "cardTitle": "Wszystko jest darmowe",
         "cardText": "Bez karty i bez rachunku. Liczy się tylko przyjemność z przerwy.",
         "caption": "Podwieczorek to nasz styl życia.",
         "perks": [
           "Bez płatności",
           "Wszystko za darmo",
-          "Rezerwacje wkrótce"
+          "Zamówienia otwarte"
         ]
       },
       "marquee": [
@@ -1664,7 +1678,7 @@ window.LPG_I18N = {
         "Napoje robione u nas",
         "Wszystko jest darmowe",
         "Przepisy z sercem",
-        "Rezerwacje wkrótce",
+        "Zamówienia otwarte",
         "Podwieczorek to nasz styl życia"
       ],
       "story": {
@@ -1722,8 +1736,8 @@ window.LPG_I18N = {
         "ritual": {
           "eyebrow": "Rytuał",
           "title": "Twój słodki moment w trzech krokach.",
-          "text": "Rezerwacje są w przygotowaniu. Na razie przycisk pokazuje tylko, jak będą wyglądać.",
-          "cta": "Zarezerwuj coś słodkiego",
+          "text": "Wybierz, zamów, delektuj się: podwieczorek gotowy w trzech krokach.",
+          "cta": "Zamów coś słodkiego",
           "steps": [
             {
               "number": "1",
@@ -1732,29 +1746,29 @@ window.LPG_I18N = {
             },
             {
               "number": "2",
-              "title": "Zarezerwuj chwilę",
-              "text": "Rezerwacje otwieramy wkrótce. Formularz już czeka, żebyś mógł mu się przyjrzeć."
+              "title": "Złóż zamówienie",
+              "text": "Dodaj słodkości, wybierz porę i gotowe — zamówienie trafia prosto do domu."
             },
             {
               "number": "3",
               "title": "Delektuj się — na koszt domu",
-              "text": "W podglądzie wszystko jest darmowe. Bez płatności i bez karty."
+              "text": "Wszystko jest darmowe. Bez płatności i bez karty."
             }
           ]
         }
       },
       "menu": {
-        "eyebrow": "Karta — Podgląd",
+        "eyebrow": "Karta",
         "title": "Karta",
         "subtitle": "Słodkości do schrupania, napoje do sączenia i kawa.",
         "openLabel": "Zobacz kartę",
         "close": "Zamknij kartę",
         "tabsLabel": "Kategorie karty",
-        "emptyTitle": "Lista pojawi się wkrótce.",
-        "emptyText": "Ta rodzina wkrótce się zapełni. Słodkości i napoje z innych zakładek już są na karcie.",
+        "emptyTitle": "Na razie nic tu nie ma.",
+        "emptyText": "Ta rodzina jest na razie pusta. Słodkości i napoje z innych zakładek czekają na Ciebie.",
         "freeTag": "Gratis",
         "ageNote": "Tylko dla dorosłych.",
-        "note": "Podgląd — wszystko jest darmowe, bez cen i bez płatności.",
+        "note": "Wszystko jest darmowe, bez cen i bez płatności. Dotknij +, aby dodać do zamówienia.",
         "categories": [
           {
             "id": "croquer",
@@ -1816,7 +1830,8 @@ window.LPG_I18N = {
             "keywords": "kawa coffee cafe café caffe ciepłe napoje herbata karta menu",
             "items": []
           }
-        ]
+        ],
+        "orderCta": "Zamów"
       },
       "gallery": {
         "eyebrow": "03 — W obrazach",
@@ -1862,29 +1877,29 @@ window.LPG_I18N = {
       "faq": {
         "eyebrow": "04 — Pytania",
         "title": "Może się zastanawiasz…",
-        "intro": "Wszystko, co warto wiedzieć przed pierwszą wizytą — i kilka słów o tym, jak działa ten podgląd.",
+        "intro": "Wszystko, co warto wiedzieć przed kolejną wizytą.",
         "asideTitle": "Małe przypomnienie",
-        "asideText": "W podglądzie wszystko jest darmowe i nic nie zostanie policzone. Rezerwacje nie są jeszcze aktywne.",
+        "asideText": "Wszystko jest darmowe i nic nie zostanie policzone. Twoje zamówienie trafia prosto do domu.",
         "items": [
           {
             "id": "gratuit",
             "q": "Czy to naprawdę jest darmowe?",
-            "a": "Tak. W podglądzie wszystko jest na koszt domu. Nie poprosimy o płatność ani o dane karty."
+            "a": "Tak. Wszystko jest na koszt domu. Nie poprosimy o płatność ani o dane karty."
           },
           {
             "id": "reserver",
-            "q": "Czy mogę już zarezerwować coś słodkiego?",
-            "a": "Jeszcze nie. Przycisk rezerwacji pokazuje, jak będzie działać. Formularz się otwiera, ale na razie nic nie zapisujemy."
+            "q": "Jak złożyć zamówienie?",
+            "a": "Kliknij „Zamów”, dodaj słodkości i napoje, wybierz dzień i godzinę, a potem wyślij. Dom od razu dostaje zamówienie, a Ty widzisz potwierdzenie na ekranie."
           },
           {
             "id": "ouverture",
-            "q": "Kiedy otwieracie rezerwacje?",
-            "a": "Dom dopracowuje ostatnie szczegóły. O otwarciu poinformujemy właśnie tutaj, więc zajrzyj do nas wkrótce."
+            "q": "Kiedy jesteście otwarci?",
+            "a": "Codziennie, od pory podwieczorku. Zamówienia online przyjmujemy o każdej porze."
           },
           {
             "id": "produits",
             "q": "Czy jest karta i ceny?",
-            "a": "Bez cen: podczas podglądu wszystko jest darmowe. Karty w sekcji „Doświadczenie” otwierają kartę z naszymi słodkościami i napojami. Lista kaw pojawi się wkrótce."
+            "a": "Bez cen: wszystko jest darmowe. Karty w sekcji „Doświadczenie” otwierają kartę z naszymi słodkościami, napojami i kawą."
           },
           {
             "id": "langue",
@@ -1893,26 +1908,26 @@ window.LPG_I18N = {
           },
           {
             "id": "adresse",
-            "q": "Gdzie będziecie?",
-            "a": "Dom otworzy się w Odos, w dzielnicy Quartier Nord, przy 18 rue Concorde. Godziny otwarcia podamy już wkrótce."
+            "q": "Gdzie was znaleźć?",
+            "a": "Dom znajduje się w Odos, w dzielnicy Quartier Nord, przy 18 rue Concorde. Otwarte codziennie, od pory podwieczorku."
           }
         ]
       },
       "find": {
         "eyebrow": "05 — Znajdź nas",
-        "title": "Dom powstaje w Odos.",
-        "text": "Szykujemy małą przystań, w której zapach ciepłego masła spotka się z dźwiękiem łyżeczek. Znajdziesz nas w sercu Quartier Nord, przy 18 rue Concorde — a na razie zobacz szkic okolicy.",
+        "title": "Dom czeka na Ciebie w Odos.",
+        "text": "Mała przystań, w której zapach ciepłego masła spotyka się z dźwiękiem łyżeczek. Znajdziesz nas w sercu Quartier Nord, przy 18 rue Concorde.",
         "addressLabel": "Adres",
         "addressValue": "ODOS Quartier Nord, rue Concorde 18",
         "hoursLabel": "Godziny",
         "hoursValue": "Codziennie, od pierwszej ochoty na coś słodkiego",
         "previewLabel": "Dzisiaj",
-        "previewValue": "Podgląd online — rezerwacje wkrótce",
+        "previewValue": "Otwarte — zamówienia online",
         "pinLabel": "Odos · Quartier Nord",
-        "mapBadge": "Otwarcie wkrótce",
+        "mapBadge": "Otwarte",
         "mapTitle": "Rue Concorde 18",
         "mapText": "Quartier Nord, Odos.",
-        "cta": "Zarezerwuj coś słodkiego",
+        "cta": "Zamów coś słodkiego",
         "streets": [
           "Rue Concorde",
           "Quartier Nord",
@@ -1924,7 +1939,7 @@ window.LPG_I18N = {
         "explore": "Odkrywaj",
         "help": "Zajrzyj szybko",
         "languages": "Języki",
-        "preview": "Strona podglądowa — bez zamówień i płatności.",
+        "preview": "Zamówienia online — wszystko darmowe, bez płatności.",
         "rights": "Wszelkie prawa zastrzeżone.",
         "top": "Do góry",
         "photos": "Zdjęcia: Unsplash"
@@ -1935,7 +1950,7 @@ window.LPG_I18N = {
         "suggestionsTitle": "Spróbuj na przykład",
         "suggestions": [
           "darmowe",
-          "zarezerwuj",
+          "zamów",
           "język",
           "adres"
         ],
@@ -1946,12 +1961,12 @@ window.LPG_I18N = {
         "typeFaq": "Pytanie",
         "typeAction": "Skrót",
         "typeMenu": "Karta",
-        "actionReserve": "Zarezerwuj coś słodkiego",
-        "actionReserveSub": "Otwórz formularz podglądu",
+        "actionReserve": "Zamów coś słodkiego",
+        "actionReserveSub": "Otwórz formularz zamówienia",
         "actionSettings": "Ustawienia i języki",
         "actionSettingsSub": "Zmień język, ogranicz animacje",
         "noResults": "Brak wyników dla „{query}”",
-        "noResultsHint": "Spróbuj prostszego słowa, np. „darmowe”, „rezerwacja” lub „język”.",
+        "noResultsHint": "Spróbuj prostszego słowa, np. „darmowe”, „zamówienie” lub „język”.",
         "hintNavigate": "Wybierz",
         "hintEnter": "Otwórz",
         "hintClose": "Zamknij",
@@ -1965,30 +1980,24 @@ window.LPG_I18N = {
         "comfortTitle": "Komfort przeglądania",
         "reduceMotion": "Ogranicz animacje",
         "reduceMotionText": "Wycisza ruch i przejścia.",
-        "previewTitle": "Tryb podglądu",
-        "previewText": "Rezerwacje nie są jeszcze aktywne. Nic nie zostanie zapisane ani policzone.",
+        "previewTitle": "Zamówienia",
+        "previewText": "Zamówienia są otwarte. Nic nie zostanie policzone.",
         "close": "Zamknij ustawienia",
         "saved": "Twój wybór zapisze się na tym urządzeniu."
       },
       "reserve": {
-        "eyebrow": "Podgląd — formularz demonstracyjny",
-        "title": "Zarezerwuj coś słodkiego",
-        "notice": "Rezerwacja jest wysyłana do naszego formularza Google. Zobaczysz potwierdzenie na ekranie.",
+        "eyebrow": "Zamówienie online",
+        "title": "Zamów coś słodkiego",
+        "notice": "Twoje zamówienie trafia prosto do domu. Zobaczysz potwierdzenie na ekranie.",
         "leftTitle": "Twoja słodka przerwa",
         "leftText": "Mała chwila tylko dla Ciebie — prosta, hojna i bez niespodzianek.",
         "perks": [
           "Wszystko jest darmowe",
           "Bez płatności",
-          "Wysłane do formularza"
+          "Natychmiastowe potwierdzenie"
         ],
-        "wantLabel": "Na co masz ochotę?",
-        "wants": [
-          "Coś do schrupania",
-          "Coś do sączenia",
-          "Jedno i drugie"
-        ],
-        "orderLabel": "Czego chcesz",
-        "orderPlaceholder": "Petit Écolier, Coca-Cola Zero, 2 osoby…",
+        "orderLabel": "Coś jeszcze?",
+        "orderPlaceholder": "Bez lodu, świeczka na urodziny…",
         "peopleLabel": "Liczba osób",
         "whenLabel": "Kiedy?",
         "when": [
@@ -2003,13 +2012,25 @@ window.LPG_I18N = {
         "optionalLabel": "opcjonalnie",
         "decrease": "Usuń jedną osobę",
         "increase": "Dodaj jedną osobę",
-        "submit": "Wyślij rezerwację",
-        "footnote": "Bez płatności • Wysłane do formularza",
-        "soonTitle": "Rezerwacja wysłana!",
-        "soonText": "Twoja rezerwacja została zapisana w naszym formularzu. Bez płatności.",
-        "back": "Wróć do formularza",
+        "submit": "Wyślij zamówienie",
+        "footnote": "Bez płatności • Natychmiastowe potwierdzenie",
+        "soonTitle": "Zamówienie wysłane!",
+        "soonText": "Dziękujemy! Dom otrzymał Twoje zamówienie. Nic nie płacisz — zostaje tylko się delektować.",
+        "back": "Nowe zamówienie",
         "close": "Zamknij",
-        "panelCaption": "Słodycze i napoje"
+        "panelCaption": "Słodycze i napoje",
+        "cartLabel": "Twoje zamówienie",
+        "cartHint": "Dotknij +, aby dodać coś słodkiego.",
+        "cartEmpty": "Na razie nic: wybierz z karty poniżej.",
+        "timeLabel": "Godzina",
+        "asap": "Jak najszybciej",
+        "errorEmpty": "Dodaj przynajmniej jedną słodkość albo napisz, czego chcesz.",
+        "errorName": "Podaj swoje imię, żebyśmy wiedzieli, dla kogo jest zamówienie.",
+        "orderNumber": "Zamówienie nr",
+        "summary": "Podsumowanie",
+        "add": "Dodaj",
+        "removeOne": "Usuń jeden",
+        "clear": "Usuń wszystko"
       }
     }
   },

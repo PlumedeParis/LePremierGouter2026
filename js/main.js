@@ -278,6 +278,7 @@
     });
 
     translatePage(state.lang);
+    updateCartBadges();
     if (state.mobileMenu) renderMobileMenu();
     if (state.overlay && state.overlay !== "reserve") renderOverlay();
     if (state.lightbox !== null) renderLightbox();
@@ -461,8 +462,75 @@
   var search = { query: "", active: 0 };
   var reserve = null;
 
+  /* ---------- Order (cart) ----------
+   * cart: { "croquer:0": 2, "siroter:3": 1 } — category id and item position in the menu, with the quantity.
+   * Kept on this device, so the order survives closing the pop-up or reloading the page.
+   */
+  var CART_KEY = "lpg-cart";
+  var CUSTOMER_KEY = "lpg-customer";
+  var TIME_SLOTS = ["14:00", "15:00", "16:00", "17:00", "18:00"];
+  var cart = {};
+  try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || {}; } catch (e) { cart = {}; }
+
+  function cartLines(lang) {
+    var ui = I18N.ui[lang || state.lang] || I18N.ui.fr;
+    var lines = [];
+    ui.menu.categories.forEach(function (cat) {
+      (cat.items || []).forEach(function (it, i) {
+        var q = cart[cat.id + ":" + i];
+        if (q > 0) lines.push({ key: cat.id + ":" + i, cat: cat.id, name: it.name, qty: q });
+      });
+    });
+    return lines;
+  }
+  function cartCount() { return cartLines().reduce(function (n, l) { return n + l.qty; }, 0); }
+  function qtyOf(key) { return cart[key] || 0; }
+
+  function setQty(key, q) {
+    q = Math.max(0, Math.min(20, q));
+    if (q) cart[key] = q; else delete cart[key];
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+    updateCartBadges();
+  }
+  function clearCart() { cart = {}; try { localStorage.removeItem(CART_KEY); } catch (e) {} updateCartBadges(); }
+
+  // Small number on the "Commander" buttons of the header and the mobile bar
+  function updateCartBadges() {
+    var n = cartCount();
+    $$(".header-cta, .mobile-bar .btn").forEach(function (b) {
+      if (n) b.setAttribute("data-count", n > 99 ? "99+" : String(n)); else b.removeAttribute("data-count");
+    });
+  }
+
+  function itemsLabel(n, lang) {
+    if (lang === "en") return n + " " + (n === 1 ? "item" : "items");
+    if (lang === "pl") {
+      if (n === 1) return "1 produkt";
+      var a = n % 10, b = n % 100;
+      return a >= 2 && a <= 4 && (b < 12 || b > 14) ? n + " produkty" : n + " produktów";
+    }
+    return n + " " + (n > 1 ? "articles" : "article");
+  }
+
+  // "−  2  +" control, or a single "+" when the item is not in the order yet
+  function qtyControl(key, name, T) {
+    var q = qtyOf(key);
+    if (!q) return '<button type="button" class="qty-add" data-qty="' + esc(key) + '" data-delta="1" aria-label="' + esc(T.reserve.add + " : " + name) + '">' + icon("Plus", 16) + "</button>";
+    return '<span class="qty" role="group" aria-label="' + esc(name) + '">' +
+      '<button type="button" data-qty="' + esc(key) + '" data-delta="-1" aria-label="' + esc(T.reserve.removeOne + " : " + name) + '">' + icon("Minus", 14) + "</button>" +
+      '<output aria-live="polite">' + q + "</output>" +
+      '<button type="button" data-qty="' + esc(key) + '" data-delta="1" aria-label="' + esc(T.reserve.add + " : " + name) + '">' + icon("Plus", 14) + "</button></span>";
+  }
+
+  function newOrderNumber() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); };
+    return p(d.getDate()) + p(d.getMonth() + 1) + "-" + String(Math.floor(100 + Math.random() * 900));
+  }
+
   function newReserveState() {
-    return { want: 0, guests: 2, when: 1, name: "", email: "", order: "", sent: false };
+    var who = {};
+    try { who = JSON.parse(localStorage.getItem(CUSTOMER_KEY)) || {}; } catch (e) {}
+    return { cat: 0, guests: 2, when: 0, time: 0, name: who.name || "", email: who.email || "", order: "", sent: false, error: "", receipt: null };
   }
 
   function openOverlay(name) {
@@ -534,7 +602,7 @@
     list.push({ id: "section-trouver", kind: "section", typeKey: "typeSection", title: p.nav.trouver, subtitle: p.find.title,
       text: p.find.text + " " + p.find.addressLabel + " " + p.find.addressValue + " " + p.find.hoursLabel + " " + p.find.hoursValue, action: "section", target: "trouver" });
     list.push({ id: "action-reserve", kind: "action", typeKey: "typeAction", title: s.actionReserve, subtitle: s.actionReserveSub,
-      text: p.reserve.eyebrow + " " + p.reserve.notice + " " + p.reserve.title + " book booking reserve reservation réserver réservation rezerwacja rezerwacje rezerwuj zarezerwuj",
+      text: p.reserve.eyebrow + " " + p.reserve.notice + " " + p.reserve.title + " book booking reserve reservation réserver réservation rezerwacja rezerwacje rezerwuj zarezerwuj order commander commande panier zamów zamówienie",
       action: "reserve", target: "reserve" });
     list.push({ id: "action-settings", kind: "action", typeKey: "typeAction", title: s.actionSettings, subtitle: s.actionSettingsSub,
       text: "langue language jezyk francais english polski ustawienia settings reglages", action: "settings", target: "settings" });
@@ -750,20 +818,42 @@
 
   /* ---------- Reservation form ---------- */
 
+  function reserveCartHTML(T) {
+    var cats = T.menu.categories;
+    var ci = reserve.cat < cats.length ? reserve.cat : 0;
+    var cat = cats[ci];
+    var lines = cartLines();
+    var count = lines.reduce(function (n, l) { return n + l.qty; }, 0);
+    return '<div class="field order-field"><div class="order-head"><span class="field-label">' + esc(T.reserve.cartLabel) + "</span>" +
+      (count ? '<span class="order-count">' + esc(itemsLabel(count, state.lang)) + ' · <button type="button" class="order-clear" data-clear>' + esc(T.reserve.clear) + "</button></span>" : "") + "</div>" +
+      (count
+        ? '<ul class="order-summary">' + lines.map(function (l) { return "<li><strong>" + l.qty + " ×</strong> " + esc(l.name) + "</li>"; }).join("") + "</ul>"
+        : '<p class="order-empty">' + esc(T.reserve.cartEmpty) + "</p>") +
+      '<div class="chips order-tabs" role="tablist">' + cats.map(function (c, i) {
+        var n = cartLines().filter(function (l) { return l.cat === c.id; }).reduce(function (a, l) { return a + l.qty; }, 0);
+        return '<button type="button" role="tab" aria-selected="' + (i === ci) + '" class="chip' + (i === ci ? " is-active" : "") + '" data-cat="' + i + '">' +
+          esc(c.label) + (n ? ' <span class="chip-count">' + n + "</span>" : "") + "</button>";
+      }).join("") + "</div>" +
+      ((cat.items || []).length
+        ? '<ul class="order-items">' + cat.items.map(function (it, i) {
+            var key = cat.id + ":" + i;
+            return '<li class="order-item' + (qtyOf(key) ? " is-picked" : "") + '"><span class="order-item-name">' + esc(it.name) +
+              (it.age ? ' <span class="menu-item-age" title="' + esc(T.menu.ageNote) + '">+18</span>' : "") + "</span>" + qtyControl(key, it.name, T) + "</li>";
+          }).join("") + "</ul>"
+        : '<p class="order-empty">' + esc(T.menu.emptyTitle) + "</p>") +
+      "</div>";
+  }
+
   function reserveFormHTML() {
     var T = t();
     var r = reserve;
-    var wantIcons = ["Croissant", "CupSoda", "Sparkles"];
     var opt = " <em>" + esc(T.reserve.optionalLabel) + "</em>";
+    var slots = [T.reserve.asap].concat(TIME_SLOTS);
     return eyebrow(T.reserve.eyebrow, "reserve-eyebrow") +
       '<h2 id="reserve-title" class="reserve-title">' + esc(T.reserve.title) + "</h2>" +
       '<div class="reserve-notice" role="note"><span>' + icon("Info", 17) + "</span><p>" + esc(T.reserve.notice) + "</p></div>" +
       '<form class="reserve-form" novalidate>' +
-      '<fieldset class="field"><legend class="field-label">' + esc(T.reserve.wantLabel) + '</legend><div class="segmented">' +
-      T.reserve.wants.map(function (w, i) {
-        return '<button type="button" class="segment' + (r.want === i ? " is-active" : "") + '" aria-pressed="' + (r.want === i) + '" data-want="' + i + '">' +
-          icon(wantIcons[i], 17, { hidden: true }) + "<span>" + esc(w) + "</span></button>";
-      }).join("") + "</div></fieldset>" +
+      '<div class="order-cart">' + reserveCartHTML(T) + "</div>" +
       '<div class="field-row"><div class="field"><span class="field-label" id="guests-label">' + esc(T.reserve.peopleLabel) + "</span>" +
       '<div class="stepper" role="group" aria-labelledby="guests-label">' +
       '<button type="button" data-step="-1" aria-label="' + esc(T.reserve.decrease) + '"' + (r.guests <= 1 ? " disabled" : "") + ">" + icon("Minus", 16) + "</button>" +
@@ -774,24 +864,34 @@
       T.reserve.when.map(function (w, i) {
         return '<button type="button" class="chip' + (r.when === i ? " is-active" : "") + '" aria-pressed="' + (r.when === i) + '" data-when="' + i + '">' + esc(w) + "</button>";
       }).join("") + "</div></div></div>" +
+      '<div class="field"><span class="field-label">' + esc(T.reserve.timeLabel) + '</span><div class="chips time-chips">' +
+      slots.map(function (w, i) {
+        return '<button type="button" class="chip' + (r.time === i ? " is-active" : "") + '" aria-pressed="' + (r.time === i) + '" data-time="' + i + '">' + esc(w) + "</button>";
+      }).join("") + "</div></div>" +
       '<label class="field"><span class="field-label">' + esc(T.reserve.orderLabel) + opt + "</span>" +
       '<textarea name="order" placeholder="' + esc(T.reserve.orderPlaceholder) + '" rows="2">' + esc(r.order) + "</textarea></label>" +
-      '<div class="field-row"><label class="field"><span class="field-label">' + esc(T.reserve.nameLabel) + opt + "</span>" +
-      '<input type="text" name="name" value="' + esc(r.name) + '" placeholder="' + esc(T.reserve.namePlaceholder) + '" autocomplete="given-name"></label>' +
+      '<div class="field-row"><label class="field"><span class="field-label">' + esc(T.reserve.nameLabel) + "</span>" +
+      '<input type="text" name="name" value="' + esc(r.name) + '" placeholder="' + esc(T.reserve.namePlaceholder) + '" autocomplete="given-name" required></label>' +
       '<label class="field"><span class="field-label">' + esc(T.reserve.emailLabel) + opt + "</span>" +
       '<input type="email" name="email" value="' + esc(r.email) + '" placeholder="' + esc(T.reserve.emailPlaceholder) + '" autocomplete="email"></label></div>' +
       '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
+      (r.error ? '<p class="reserve-error" role="alert">' + esc(r.error) + "</p>" : "") +
       '<button type="submit" class="btn btn-primary reserve-submit"><span>' + esc(T.reserve.submit) + "</span>" + icon("ArrowRight", 18, { hidden: true }) + "</button>" +
       '<p class="reserve-footnote">' + icon("CreditCard", 14, { hidden: true }) + esc(T.reserve.footnote) + "</p></form>";
   }
 
   function reserveSentHTML() {
     var T = t();
-    return '<div class="reserve-soon" role="status" aria-live="polite"><span class="reserve-soon-icon">' + icon("Hourglass", 30) + "</span>" +
+    var rc = reserve.receipt || { lines: [] };
+    return '<div class="reserve-soon" role="status" aria-live="polite"><span class="reserve-soon-icon">' + icon("Check", 30) + "</span>" +
       eyebrow(T.reserve.eyebrow, "reserve-eyebrow") +
       '<h2 id="reserve-title" class="reserve-title">' + esc(T.reserve.soonTitle) + "</h2>" +
       '<p class="reserve-soon-text">' + esc(T.reserve.soonText) + "</p>" +
-      '<div class="reserve-soon-actions"><button type="button" class="btn btn-primary" data-back>' + icon("ArrowLeft", 17, { hidden: true }) + esc(T.reserve.back) + "</button>" +
+      '<div class="receipt"><div class="receipt-head"><span>' + esc(T.reserve.summary) + "</span><strong>" + esc(T.reserve.orderNumber) + " " + esc(rc.number) + "</strong></div>" +
+      (rc.lines.length ? '<ul class="receipt-lines">' + rc.lines.map(function (l) { return "<li><span>" + esc(l.name) + "</span><strong>× " + l.qty + "</strong></li>"; }).join("") + "</ul>" : "") +
+      (rc.note ? '<p class="receipt-note">“' + esc(rc.note) + "”</p>" : "") +
+      '<p class="receipt-meta">' + esc([rc.name, rc.guests, rc.when].filter(Boolean).join(" · ")) + "</p></div>" +
+      '<div class="reserve-soon-actions"><button type="button" class="btn btn-primary" data-back>' + icon("Plus", 17, { hidden: true }) + esc(T.reserve.back) + "</button>" +
       '<button type="button" class="btn btn-ghost" data-close>' + esc(T.reserve.close) + "</button></div></div>";
   }
 
@@ -820,21 +920,26 @@
     if (f) f.focus();
   }
 
-  function buildMessage(d) {
-    var clip = function (v, n) { return String(v == null ? "" : v).trim().slice(0, n || 1000); };
+  // The order, as lines of text (French, for the house)
+  function orderLines(d) {
+    var clip = function (v, n) { return String(v == null ? "" : v).trim().slice(0, n || 200); };
     return [
-      "Nouvelle réservation — Le Premier Goûter",
-      "",
-      "Ce que je veux : " + (clip(d.order) || "—"),
-      "Envie : " + (clip(d.want, 200) || "—"),
-      "Personnes : " + (clip(d.guests, 100) || "—"),
-      "Quand : " + (clip(d.when, 100) || "—"),
-      "Prénom : " + (clip(d.name, 200) || "—"),
-      "E-mail : " + (clip(d.email, 200) || "—"),
-      "Langue : " + (clip(d.lang, 8) || "—"),
-      "",
-      "Envoyé depuis " + location.href,
-    ].join("\n");
+      ["Commande n°", d.number],
+      ["Articles", d.items || "—"],
+      ["Précisions", clip(d.order, 1000) || "—"],
+      ["Personnes", clip(d.guests) || "—"],
+      ["Quand", clip(d.when) || "—"],
+      ["Prénom", clip(d.name) || "—"],
+      ["E-mail", clip(d.email) || "—"],
+      ["Langue", clip(d.lang, 8)],
+      ["Envoyé depuis", location.href],
+    ];
+  }
+
+  function buildMessage(d) {
+    return ["Nouvelle commande — Le Premier Goûter", ""].concat(orderLines(d).map(function (l) {
+      return l[0] + " : " + (String(l[1]).indexOf("\n") !== -1 ? "\n" + l[1] : l[1]);
+    })).join("\n");
   }
 
   // E-mails the reservation with Web3Forms (js/mail.js) to the addresses set in the admin panel.
@@ -851,20 +956,11 @@
     var clip = function (v, n) { return String(v == null ? "" : v).trim().slice(0, n || 200); };
     var name = clip(d.name);
     return window.LPG_MAIL.send(recipients, {
-      subject: "Nouvelle réservation" + (name ? " — " + name : "") + " · Le Premier Goûter",
+      subject: "Commande n° " + d.number + (name ? " — " + name : "") + " · Le Premier Goûter",
       name: name || "Client",
       replyTo: clip(d.email),
       honey: ($('input[name="website"]', overlayEl) || {}).value || "",
-      lines: [
-        ["Ce que je veux", clip(d.order, 1000) || "—"],
-        ["Envie", clip(d.want) || "—"],
-        ["Personnes", clip(d.guests) || "—"],
-        ["Quand", clip(d.when) || "—"],
-        ["Prénom", name || "—"],
-        ["E-mail", clip(d.email) || "—"],
-        ["Langue", clip(d.lang, 8)],
-        ["Envoyé depuis", location.href],
-      ],
+      lines: orderLines(d),
     }).then(function (results) {
       var tried = results.filter(function (r) { return !r.noKey; });
       return tried.length ? tried.some(function (r) { return r.ok; }) : null;
@@ -890,8 +986,8 @@
     }
     add(FORM_ENTRY_ALL, FORM_OTHER);
     add(FORM_ENTRY_ALL + ".other_option_response", message);
-    // Drinks-only entry: skipped when the craving is "something to bite"
-    if (!/croquer|bite|schru/i.test(String(d.want || ""))) {
+    // Drinks entry: skipped when the order is only things to bite
+    if (d.hasDrinks) {
       add(FORM_ENTRY_DRINKS, FORM_OTHER);
       add(FORM_ENTRY_DRINKS + ".other_option_response", message);
     }
@@ -901,6 +997,11 @@
       try { form.remove(); } catch (e) {}
       try { iframe.remove(); } catch (e) {}
     }, 2000);
+  }
+
+  function refreshCart() {
+    var box = $(".order-cart", overlayEl);
+    if (box) box.innerHTML = reserveCartHTML(t());
   }
 
   function bindReserve(focus) {
@@ -913,13 +1014,27 @@
     overlayEl.addEventListener("submit", function (e) {
       e.preventDefault();
       var T = t();
+      var lines = cartLines("fr");
+      reserve.error = "";
+      if (!lines.length && !reserve.order.trim()) reserve.error = T.reserve.errorEmpty;
+      else if (!reserve.name.trim()) reserve.error = T.reserve.errorName;
+      if (reserve.error) {
+        rerenderReserveMain();
+        var f = !lines.length && !reserve.order.trim() ? $(".order-tabs .chip.is-active", overlayEl) : $('input[name="name"]', overlayEl);
+        if (f) f.focus();
+        return;
+      }
+      var slots = [T.reserve.asap].concat(TIME_SLOTS);
+      var frSlots = [I18N.ui.fr.reserve.asap].concat(TIME_SLOTS);
       var order = {
+        number: newOrderNumber(),
+        items: lines.map(function (l) { return l.qty + " × " + l.name; }).join("\n"),
+        hasDrinks: !lines.length || lines.some(function (l) { return l.cat !== "croquer"; }),
         order: reserve.order,
-        want: T.reserve.wants[reserve.want],
-        guests: guestsLabel(reserve.guests, state.lang),
-        when: T.reserve.when[reserve.when],
-        name: reserve.name,
-        email: reserve.email,
+        guests: guestsLabel(reserve.guests, "fr"),
+        when: I18N.ui.fr.reserve.when[reserve.when] + " · " + frSlots[reserve.time],
+        name: reserve.name.trim(),
+        email: reserve.email.trim(),
         lang: state.lang,
       };
       var btn = $(".reserve-submit", overlayEl);
@@ -937,6 +1052,16 @@
           btn.insertAdjacentHTML("beforebegin", '<p class="reserve-error" role="alert">' + esc(texts.failed) + "</p>");
           return;
         }
+        try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: order.name, email: order.email })); } catch (er) {}
+        reserve.receipt = {
+          number: order.number,
+          lines: cartLines(),
+          note: reserve.order.trim(),
+          name: order.name,
+          guests: guestsLabel(reserve.guests, state.lang),
+          when: T.reserve.when[reserve.when] + " · " + slots[reserve.time],
+        };
+        clearCart();
         reserve.sent = true;
         rerenderReserveMain();
       });
@@ -944,10 +1069,21 @@
     overlayEl.addEventListener("click", function (e) {
       var b;
       if (e.target.closest("[data-close]")) { closeOverlay(); return; }
-      if (e.target.closest("[data-back]")) { reserve.sent = false; rerenderReserveMain(); return; }
-      if ((b = e.target.closest("[data-want]"))) {
-        reserve.want = +b.getAttribute("data-want");
-        rerenderReserveMain('[data-want="' + reserve.want + '"]');
+      if (e.target.closest("[data-back]")) { var keep = { name: reserve.name, email: reserve.email }; reserve = newReserveState(); reserve.name = keep.name; reserve.email = keep.email; rerenderReserveMain(); return; }
+      if ((b = e.target.closest("[data-qty]"))) {
+        var key = b.getAttribute("data-qty"), delta = +b.getAttribute("data-delta");
+        setQty(key, qtyOf(key) + delta);
+        if (reserve.error && cartCount()) { reserve.error = ""; var er = $(".reserve-error", overlayEl); if (er) er.remove(); }
+        refreshCart();
+        var again = $('[data-qty="' + key + '"][data-delta="' + delta + '"]', overlayEl) || $('[data-qty="' + key + '"]', overlayEl);
+        if (again) again.focus();
+        return;
+      }
+      if (e.target.closest("[data-clear]")) { clearCart(); refreshCart(); $(".order-tabs .chip.is-active", overlayEl).focus(); return; }
+      if ((b = e.target.closest("[data-cat]"))) {
+        reserve.cat = +b.getAttribute("data-cat");
+        refreshCart();
+        $('.order-tabs [data-cat="' + reserve.cat + '"]', overlayEl).focus();
         return;
       }
       if ((b = e.target.closest("[data-when]"))) {
@@ -955,13 +1091,18 @@
         rerenderReserveMain('[data-when="' + reserve.when + '"]');
         return;
       }
+      if ((b = e.target.closest("[data-time]"))) {
+        reserve.time = +b.getAttribute("data-time");
+        rerenderReserveMain('[data-time="' + reserve.time + '"]');
+        return;
+      }
       if ((b = e.target.closest("[data-step]"))) {
         var step = +b.getAttribute("data-step");
         reserve.guests = Math.min(8, Math.max(1, reserve.guests + step));
         var sel = '[data-step="' + step + '"]';
         rerenderReserveMain(sel);
-        var again = $(sel, overlayEl);
-        if (again && again.disabled) $('[data-step="' + -step + '"]', overlayEl).focus();
+        var again2 = $(sel, overlayEl);
+        if (again2 && again2.disabled) $('[data-step="' + -step + '"]', overlayEl).focus();
       }
     });
   }
@@ -977,10 +1118,11 @@
     var html = '<div class="menu-category"><span class="menu-category-icon">' + icon(MENU_ICONS[i] || "Croissant", 22, { hidden: true }) + "</span>" +
       "<div><h3>" + esc(cat.label) + "</h3><p>" + esc(cat.text) + "</p></div></div>";
     if (items.length) {
-      html += '<ul class="menu-list">' + items.map(function (it) {
-        return '<li class="menu-item"><span class="menu-item-name">' + esc(it.name) +
+      html += '<ul class="menu-list">' + items.map(function (it, n) {
+        var key = cat.id + ":" + n;
+        return '<li class="menu-item' + (qtyOf(key) ? " is-picked" : "") + '"><span class="menu-item-name">' + esc(it.name) +
           (it.age ? '<span class="menu-item-age" title="' + esc(T.menu.ageNote) + '">+18</span>' : "") +
-          '</span><span class="menu-item-tag">' + esc(T.menu.freeTag) + "</span></li>";
+          '</span><span class="menu-item-side"><span class="menu-item-tag">' + esc(T.menu.freeTag) + "</span>" + qtyControl(key, it.name, T) + "</span></li>";
       }).join("") + "</ul>";
     } else {
       html += '<ul class="menu-placeholder" aria-hidden="true">' + [0, 1, 2, 3].map(function () {
@@ -1014,7 +1156,13 @@
       '<button type="button" class="icon-btn" aria-label="' + esc(T.menu.close) + '" data-close>' + icon("X", 20) + "</button></div>" +
       '<div class="menu-tabs" role="tablist" aria-label="' + esc(T.menu.tabsLabel) + '">' + menuTabsHTML() + "</div>" +
       '<div class="menu-body" id="menu-panel" role="tabpanel" aria-labelledby="menu-tab-' + cat.id + '">' + menuBodyHTML() + "</div>" +
-      '<div class="menu-foot">' + icon("Gift", 15, { hidden: true }) + "<span>" + esc(T.menu.note) + "</span></div></div></div>";
+      '<div class="menu-foot">' + menuFootHTML() + "</div></div></div>";
+  }
+
+  function menuFootHTML() {
+    var T = t(), n = cartCount();
+    return icon("Gift", 15, { hidden: true }) + "<span>" + esc(T.menu.note) + "</span>" +
+      (n ? '<button type="button" class="btn btn-primary btn-sm menu-order" data-order>' + esc(T.menu.orderCta) + " · " + esc(itemsLabel(n, state.lang)) + icon("ArrowRight", 16, { hidden: true }) + "</button>" : "");
   }
 
   function setMenuTab(i, focus) {
@@ -1033,6 +1181,17 @@
     dialog.addEventListener("mousedown", function (e) { e.stopPropagation(); });
     overlayEl.addEventListener("click", function (e) {
       if (e.target.closest("[data-close]")) { closeOverlay(); return; }
+      if (e.target.closest("[data-order]")) { openOverlay("reserve"); return; }
+      var q = e.target.closest("[data-qty]");
+      if (q) {
+        var key = q.getAttribute("data-qty"), delta = +q.getAttribute("data-delta");
+        setQty(key, qtyOf(key) + delta);
+        $(".menu-body", overlayEl).innerHTML = menuBodyHTML();
+        $(".menu-foot", overlayEl).innerHTML = menuFootHTML();
+        var again = $('[data-qty="' + key + '"][data-delta="' + delta + '"]', overlayEl) || $('[data-qty="' + key + '"]', overlayEl);
+        if (again) again.focus();
+        return;
+      }
       var tab = e.target.closest("[data-tab]");
       if (tab) setMenuTab(+tab.getAttribute("data-tab"), true);
     });
@@ -1217,4 +1376,5 @@
   setupReveal();
   onScroll();
   loadConfig();
+  updateCartBadges();
 })();

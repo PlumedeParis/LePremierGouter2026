@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <title>La carte — Le Premier Goûter</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      /* Printable menu: one A4 page, products read from the site (js/translations.js + site-config.json) */
+      @page { size: A4; margin: 0; }
+      body { margin: 0; background: #e9e1d2; }
+      .sheet {
+        box-sizing: border-box;
+        width: 210mm;
+        min-height: 297mm;
+        margin: 24px auto;
+        padding: 20mm 22mm 16mm;
+        display: flex;
+        flex-direction: column;
+        background: var(--paper);
+        color: var(--navy);
+        box-shadow: 0 20px 50px -30px #141c3480;
+      }
+      .head { text-align: center; }
+      .badge {
+        display: inline-grid;
+        place-items: center;
+        width: 50mm;
+        height: 50mm;
+        border-radius: 50%;
+        background: var(--navy);
+      }
+      .emblem { width: 42mm; height: auto; }
+      .title {
+        margin: 6mm 0 0;
+        font-family: var(--font-display);
+        font-size: 44pt;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.01em;
+      }
+      .rule { width: 26mm; height: 1px; margin: 7mm auto 0; background: var(--gold); }
+      .cats { flex: 1; display: flex; flex-direction: column; gap: 9mm; margin-top: 10mm; }
+      .cat h2 {
+        display: flex;
+        align-items: center;
+        gap: 4mm;
+        margin: 0 0 4mm;
+        font-family: var(--font-display);
+        font-size: 22pt;
+        font-weight: 500;
+        font-style: italic;
+        color: var(--navy);
+      }
+      .cat h2::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
+      .cat ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 12mm; }
+      .cat li {
+        display: flex;
+        align-items: baseline;
+        gap: 2.5mm;
+        padding: 1.6mm 0;
+        break-inside: avoid;
+        font-family: var(--font-display);
+        font-size: 14pt;
+        font-weight: 600;
+      }
+      .cat li::after {
+        content: "";
+        order: 2;
+        flex: 1;
+        border-bottom: 1px dotted var(--line-strong);
+        transform: translateY(-1mm);
+      }
+      .cat li .free {
+        order: 3;
+        font-family: var(--font-body);
+        font-size: 7pt;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold-dark);
+      }
+      .age {
+        display: inline-block;
+        margin-left: 2mm;
+        padding: 0.4mm 1.6mm;
+        border-radius: 1.5mm;
+        background: var(--red);
+        color: var(--cream);
+        font-family: var(--font-body);
+        font-size: 7pt;
+        font-weight: 700;
+        vertical-align: 2pt;
+      }
+      .foot {
+        margin-top: 10mm;
+        padding-top: 5mm;
+        border-top: 1px solid var(--line);
+        text-align: center;
+        font-size: 8.5pt;
+        line-height: 1.7;
+        color: var(--muted);
+      }
+      .foot strong { color: var(--navy); font-weight: 700; }
+      .print {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+      }
+      @media print {
+        body { background: none; }
+        .sheet { margin: 0; box-shadow: none; }
+        .print { display: none; }
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="sheet">
+      <header class="head">
+        <div class="badge"><svg class="emblem" aria-hidden="true" viewBox="0 0 400 360" height="163.8" class="">
+              <defs><path id="svg7-arc" d="M 59 149 A 150 150 0 0 1 341 149"></path></defs>
+              <text fill="#F7F1E5" font-family="'Cormorant Garamond', Georgia, serif" font-size="33" font-weight="600" letter-spacing="1.4">
+                <textPath href="#svg7-arc" startOffset="50%" text-anchor="middle" textLength="354" lengthAdjust="spacing">LE PREMIER GOÛTER</textPath>
+              </text>
+              <g>
+                <defs>
+                  <clipPath id="svg8-straw"><rect x="-4.5" y="-46" width="9" rx="3.8"></rect></clipPath>
+                </defs>
+                <g transform="translate(233 150) rotate(24)">
+                  <rect x="-4.5" y="-46" width="9" height="92" rx="3.8" fill="#18223F" stroke="#F7F1E5" stroke-width="2.6"></rect>
+                  <g clip-path="url(#svg8-straw)" stroke="#F7F1E5" stroke-width="2.1">
+                    <path d="M -7 -40 L 7 -48"></path>
+                    <path d="M -7 -28 L 7 -36"></path>
+                    <path d="M -7 -16 L 7 -24"></path>
+                    <path d="M -7 -4 L 7 -12"></path>
+                    <path d="M -7 8 L 7 0"></path>
+                    <path d="M -7 20 L 7 12"></path>
+                    <path d="M -7 32 L 7 24"></path>
+                  </g>
+                  <rect x="-4.5" y="-46" width="9" height="92" rx="3.8" fill="none" stroke="#F7F1E5" stroke-width="2.6"></rect>
+                </g>
+                <g fill="none" stroke="#F7F1E5" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 176 176 L 184 249 C 185 257 229 257 230 249 L 238 176"></path>
+                  <ellipse cx="207" cy="176" rx="31" ry="6.4" fill="none"></ellipse>
+                  <path d="M 179 194 C 192 199 222 199 235 194" stroke-width="2.3"></path>
+                  <path d="M 188 258 H 226" stroke-width="2.6"></path>
+                </g>
+                <circle cx="220" cy="206" r="1.7" fill="#F7F1E5" opacity=".7"></circle>
+                <circle cx="197" cy="211" r="1.3" fill="#F7F1E5" opacity=".55"></circle>
+                <g>
+                  <path d="M 186 171 C 187 159 179 153 171 148" fill="none" stroke="#F7F1E5" stroke-width="2.8" stroke-linecap="round"></path>
+                  <path d="M 171 148 C 164 145 159 148 157 153 C 163 153 168 152 171 148 Z" fill="#F7F1E5"></path>
+                  <circle cx="184" cy="181" r="11.5" fill="#E25852" stroke="#F7F1E5" stroke-width="2.6"></circle>
+                  <path d="M 177.5 179 A 7 7 0 0 1 183 174.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".55"></path>
+                </g>
+                <g fill="none" stroke="#F7F1E5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="M 181 240 C 173 223 153 218 137 229 C 121 240 115 260 127 271 C 137 281 155 272 164 259 C 171 249 177 243 181 240 Z"
+                    fill="#18223F"
+                  ></path>
+                  <path d="M 156 222 C 146 231 142 246 147 259"></path>
+                  <path d="M 170 227 C 163 236 159 248 164 263"></path>
+                  <path d="M 134 231 C 128 239 125 247 126 254"></path>
+                  <path d="M 121 251 C 128 254 133 258 136 263"></path>
+                  <path d="M 129 270 C 134 265 136 259 135 253" stroke-width="2.5"></path>
+                </g>
+                <g>
+                  <ellipse cx="267" cy="249.5" rx="27" ry="3.8" fill="#E25852" opacity=".92"></ellipse>
+                  <path
+                    d="M 235 240 C 235 222 299 222 299 240 C 299 244 296 246 292 246 L 242 246 C 238 246 235 244 235 240 Z"
+                    fill="#18223F"
+                    stroke="#F7F1E5"
+                    stroke-width="3"
+                    stroke-linejoin="round"
+                  ></path>
+                  <path
+                    d="M 238 251 C 244 268 291 268 297 251 C 288 255 247 255 238 251 Z"
+                    fill="#18223F"
+                    stroke="#F7F1E5"
+                    stroke-width="3"
+                    stroke-linejoin="round"
+                  ></path>
+                  <path d="M 240 245.5 C 250 249 284 249 294 245.5" fill="none" stroke="#F7F1E5" stroke-width="2.3" stroke-linecap="round"></path>
+                  <path d="M 240 251.5 C 250 248 285 248 295 251.5" fill="none" stroke="#F7F1E5" stroke-width="2.3" stroke-linecap="round"></path>
+                </g>
+              </g>
+              <text
+                x="200"
+                y="309"
+                text-anchor="middle"
+                fill="#F7F1E5"
+                font-family="'Manrope', Arial, sans-serif"
+                font-size="14.6"
+                font-weight="600"
+                letter-spacing="3.1"
+              >
+                DOUCEURS &amp; BOISSONS
+              </text>
+              <g>
+                <path d="M 152 327 H 190 V 339 H 152 L 157 333 Z" fill="#7F9EE3"></path>
+                <rect x="190" y="327" width="20" height="12" fill="#F2EBDD"></rect>
+                <path d="M 210 327 H 248 L 243 333 L 248 339 H 210 Z" fill="#E25852"></path>
+              </g>
+            </svg></div>
+        <h1 class="title" id="title">La carte</h1>
+        <div class="rule"></div>
+      </header>
+      <div class="cats" id="cats"></div>
+      <footer class="foot" id="foot"></footer>
+    </main>
+    <button type="button" class="btn btn-primary print" id="print">Imprimer</button>
+
+    <script src="js/translations.js"></script>
+    <script>
+      (function () {
+        var I18N = window.LPG_I18N;
+        var lang = (/[?&]lang=(fr|en|pl)/.exec(location.search) || [])[1] || "fr";
+        var WORDS = {
+          fr: { title: "La carte", print: "Imprimer", adults: "+18 : réservé aux adultes" },
+          en: { title: "The menu", print: "Print", adults: "+18: adults only" },
+          pl: { title: "Karta", print: "Drukuj", adults: "+18: tylko dla dorosłych" },
+        }[lang];
+        function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+        function render(cfg) {
+          var ui = I18N.ui[lang];
+          var products = (cfg && cfg.products) || {};
+          var anyAge = false;
+          document.documentElement.lang = lang;
+          document.getElementById("title").textContent = WORDS.title;
+          document.getElementById("print").textContent = WORDS.print;
+          document.getElementById("cats").innerHTML = ui.menu.categories.map(function (cat) {
+            var items = Array.isArray(products[cat.id])
+              ? products[cat.id].filter(function (p) { return p && (p.fr || p[lang]); }).map(function (p) { return { name: p[lang] || p.fr, age: !!p.age }; })
+              : cat.items || [];
+            if (!items.length) return "";
+            return '<section class="cat"><h2>' + esc(cat.label) + "</h2><ul>" + items.map(function (it) {
+              if (it.age) anyAge = true;
+              return "<li><span>" + esc(it.name) + (it.age ? '<span class="age">+18</span>' : "") + '</span><span class="free">' + esc(ui.menu.freeTag) + "</span></li>";
+            }).join("") + "</ul></section>";
+          }).join("");
+          document.getElementById("foot").innerHTML = "<strong>" + esc(ui.find.addressValue) + "</strong> · " + esc(ui.find.hoursValue) +
+            "<br>" + esc(ui.menu.note.split(/[.!]/)[0]) + "." + (anyAge ? " " + esc(WORDS.adults) + "." : "");
+        }
+
+        document.getElementById("print").addEventListener("click", function () { window.print(); });
+        render(null);
+        fetch("site-config.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (cfg) { if (cfg) render(cfg); })
+          .catch(function () {});
+      })();
+    </script>
+  </body>
+</html>

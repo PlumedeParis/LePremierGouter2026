@@ -19,6 +19,7 @@ or upload the folder to any static host (GitHub Pages, Netlify, OVH, etc.).
 | `js/mail.js` | Sends the order e-mails with Web3Forms. |
 | `updates/`, `.github/` | Where the admin panel drops its saves, and the GitHub workflow that applies them and publishes the site. |
 | `admin.html`, `js/admin.js`, `css/admin.css` | The admin panel. |
+| `carte.html` | The menu to print (A4), always up to date with the products. `carte.html?lang=en` or `?lang=pl` for English or Polish. |
 | `images/`, `fonts/`, `favicon.svg` | Photos, fonts (Cormorant Garamond and Manrope, Latin subsets) and icon. |
 
 ## Editing texts

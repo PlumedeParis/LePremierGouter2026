@@ -37,7 +37,7 @@
       subject: mail.subject,
       from_name: "Le Premier Goûter (site)",
       name: mail.name || "Client",
-      message: mail.lines.map(function (l) { return l[0] + " : " + l[1]; }).join("\n"),
+      message: mail.lines.map(function (l) { var v = String(l[1]); return l[0] + " : " + (v.indexOf("\n") !== -1 ? "\n" + v + "\n" : v); }).join("\n"),
       botcheck: mail.honey || "",
     };
     if (EMAIL_RE.test(mail.replyTo || "")) body.email = mail.replyTo;
