@@ -1,0 +1,16 @@
+{
+  "name": "Le Premier Goûter",
+  "short_name": "Premier Goûter",
+  "description": "Douceurs & boissons — commandez et soyez prévenu quand c’est prêt.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F1E5",
+  "theme_color": "#1C2541",
+  "lang": "fr",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

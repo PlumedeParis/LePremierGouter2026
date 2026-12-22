@@ -546,6 +546,7 @@
     state.overlay = null;
     if (overlayEl) { overlayEl.remove(); overlayEl = null; }
     syncLayers();
+    renderTrackPill();
   }
 
   function renderOverlay(focus) {
@@ -887,6 +888,7 @@
       eyebrow(T.reserve.eyebrow, "reserve-eyebrow") +
       '<h2 id="reserve-title" class="reserve-title">' + esc(T.reserve.soonTitle) + "</h2>" +
       '<p class="reserve-soon-text">' + esc(T.reserve.soonText) + "</p>" +
+      (rc.topic ? '<div class="track-box" data-track="' + esc(rc.topic) + '">' + trackStepsHTML(rc.topic) + "</div>" : "") +
       '<div class="receipt"><div class="receipt-head"><span>' + esc(T.reserve.summary) + "</span><strong>" + esc(T.reserve.orderNumber) + " " + esc(rc.number) + "</strong></div>" +
       (rc.lines.length ? '<ul class="receipt-lines">' + rc.lines.map(function (l) { return "<li><span>" + esc(l.name) + "</span><strong>× " + l.qty + "</strong></li>"; }).join("") + "</ul>" : "") +
       (rc.note ? '<p class="receipt-note">“' + esc(rc.note) + "”</p>" : "") +
@@ -925,6 +927,7 @@
     var clip = function (v, n) { return String(v == null ? "" : v).trim().slice(0, n || 200); };
     return [
       ["Commande n°", d.number],
+      ["👉 En préparation / Prête", d.trackUrl || "—"],
       ["Articles", d.items || "—"],
       ["Précisions", clip(d.order, 1000) || "—"],
       ["Personnes", clip(d.guests) || "—"],
@@ -1034,8 +1037,13 @@
       }
       var slots = [T.reserve.asap].concat(TIME_SLOTS);
       var frSlots = [I18N.ui.fr.reserve.asap].concat(TIME_SLOTS);
+      unlockAudio();
+      var topic = newTopic();
+      var number = newOrderNumber();
       var order = {
-        number: newOrderNumber(),
+        number: number,
+        topic: topic,
+        trackUrl: kitchenUrl(topic, number, reserve.name.trim()),
         items: lines.map(function (l) { return l.qty + " × " + l.name; }).join("\n"),
         hasDrinks: !lines.length || lines.some(function (l) { return l.cat !== "croquer"; }),
         order: reserve.order,
@@ -1069,9 +1077,12 @@
           guests: guestsLabel(reserve.guests, state.lang),
           when: T.reserve.when[reserve.when] + " · " + slots[reserve.time],
         };
+        reserve.receipt.topic = topic;
+        trackOrder({ topic: topic, number: order.number, at: Date.now(), status: "received", receipt: reserve.receipt });
         clearCart();
         reserve.sent = true;
         rerenderReserveMain();
+        showKeepOpen();
       });
     });
     overlayEl.addEventListener("click", function (e) {
@@ -1114,6 +1125,311 @@
       }
     });
   }
+
+  /* ---------- Order tracking: "Reçue" → "En préparation" → "Prête" ----------
+   * Each order gets its own secret channel on ntfy.sh (free, no account). The order e-mail links to
+   * pret.html, where the house taps "En préparation" or "Prête": that posts the word "preparing" or
+   * "ready" to the channel, and the customer's page (listening while it is open) updates, rings,
+   * vibrates and shows a notification. Orders are kept on the device for 24 hours.
+   */
+  var NTFY = "https://ntfy.sh/";
+  var ORDERS_KEY = "lpg-orders";
+  var STEPS = ["received", "preparing", "ready"];
+  var tracked = [];
+  try { tracked = JSON.parse(localStorage.getItem(ORDERS_KEY)) || []; } catch (e) { tracked = []; }
+  var streams = {};
+  var pillEl = null;
+
+  function saveTracked() { try { localStorage.setItem(ORDERS_KEY, JSON.stringify(tracked)); } catch (e) {} }
+  function findOrder(topic) { return tracked.filter(function (o) { return o.topic === topic; })[0]; }
+  function tr(key, n) { var v = t().track[key]; return n != null ? v.replace("{n}", n) : v; }
+
+  function newTopic() {
+    var a = new Uint8Array(12);
+    crypto.getRandomValues(a);
+    return "lpg-" + Array.prototype.map.call(a, function (b) { return (b % 36).toString(36); }).join("");
+  }
+
+  function kitchenUrl(topic, number, name) {
+    return new URL("pret.html?o=" + topic + "&n=" + encodeURIComponent(number) + (name ? "&p=" + encodeURIComponent(name) : ""), location.href).href;
+  }
+
+  function trackStepsHTML(topic) {
+    var o = findOrder(topic);
+    var cur = STEPS.indexOf(o ? o.status : "ready");
+    var notif = "Notification" in window;
+    return '<p class="track-title">' + esc(tr("statusTitle")) + "</p>" +
+      '<ol class="track-steps">' + STEPS.map(function (st, i) {
+        var cls = i < cur ? "is-done" : i === cur ? "is-current" : "";
+        return '<li class="' + cls + '"><span class="track-dot">' + (i < cur || st === "ready" && i === cur ? icon("Check", 12) : "") + "</span>" + esc(tr(st)) + "</li>";
+      }).join("") + "</ol>" +
+      (cur < 2 ? '<p class="track-wait">' + icon("Smartphone", 15, { hidden: true }) + "<span>" + esc(tr("waiting")) + "</span></p>" +
+        (notif && Notification.permission === "default" ? '<button type="button" class="chip track-notif" data-notif>' + icon("Bell", 14, { hidden: true }) + " " + esc(tr("notifBtn")) + "</button>" : "") : "");
+  }
+
+  function parseNtfy(text) {
+    try { var d = JSON.parse(text); if (d.event === "message") return String(d.message || "").trim(); } catch (e) {}
+    return "";
+  }
+
+  function applyStatus(topic, status) {
+    var o = findOrder(topic);
+    if (!o || STEPS.indexOf(status) <= STEPS.indexOf(o.status)) return;
+    o.status = status;
+    saveTracked();
+    if (status === "ready") {
+      stopListening(topic);
+      chime(true);
+      buzz([250, 120, 250, 120, 400]);
+      showNotification(tr("readyTitle"), tr("readyText", o.number));
+      showReady(o);
+    } else {
+      chime(false);
+      buzz([150]);
+      showNotification(tr("preparingNotif"), tr("pill", o.number));
+    }
+    renderTrackUI();
+  }
+
+  function pollOrder(o) {
+    if (!o || o.status === "ready") return;
+    fetch(NTFY + o.topic + "/json?poll=1&since=all", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (text) {
+        text.split("\n").forEach(function (line) {
+          var m = parseNtfy(line);
+          if (STEPS.indexOf(m) !== -1) applyStatus(o.topic, m);
+        });
+      })
+      .catch(function () {});
+  }
+
+  function listen(o) {
+    if (!window.EventSource || streams[o.topic] || o.status === "ready") return;
+    var es = new EventSource(NTFY + o.topic + "/sse");
+    es.onmessage = function (e) { var m = parseNtfy(e.data); if (STEPS.indexOf(m) !== -1) applyStatus(o.topic, m); };
+    streams[o.topic] = es;
+  }
+  function stopListening(topic) { if (streams[topic]) { streams[topic].close(); delete streams[topic]; } }
+
+  function trackOrder(o) {
+    tracked = tracked.filter(function (x) { return x.topic !== o.topic; }).concat([o]);
+    saveTracked();
+    listen(o);
+    requestWake();
+  }
+
+  function forgetOrder(topic) {
+    stopListening(topic);
+    tracked = tracked.filter(function (x) { return x.topic !== topic; });
+    saveTracked();
+    renderTrackUI();
+  }
+
+  function startTracking() {
+    var dayAgo = Date.now() - 24 * 3600 * 1000;
+    tracked = tracked.filter(function (o) { return o && o.topic && o.at > dayAgo; });
+    saveTracked();
+    tracked.forEach(function (o) { listen(o); pollOrder(o); });
+    tracked.forEach(function (o) { if (o.status === "ready") showReady(o); });
+    renderTrackUI();
+    requestWake();
+  }
+
+  // The live parts on screen: the steps in the confirmation, and the small pill when it is closed
+  function renderTrackUI() {
+    $$(".track-box[data-track]", overlayEl || document).forEach(function (box) { box.innerHTML = trackStepsHTML(box.getAttribute("data-track")); });
+    renderTrackPill();
+    if (!tracked.some(function (o) { return o.status !== "ready"; })) releaseWake();
+  }
+
+  function renderTrackPill() {
+    var o = tracked.slice().reverse()[0];
+    var showing = state.overlay === "reserve" && reserve && reserve.sent && reserve.receipt && o && reserve.receipt.topic === o.topic;
+    if (!o || showing) { if (pillEl) { pillEl.remove(); pillEl = null; } return; }
+    if (!pillEl) {
+      pillEl = document.createElement("button");
+      pillEl.type = "button";
+      pillEl.className = "track-pill";
+      pillEl.addEventListener("click", function () {
+        var last = tracked.slice().reverse()[0];
+        if (!last) return;
+        openOverlay("reserve");
+        reserve.sent = true;
+        reserve.receipt = last.receipt;
+        rerenderReserveMain();
+        renderTrackPill();
+      });
+      $(".app").appendChild(pillEl);
+    }
+    pillEl.className = "track-pill is-" + o.status;
+    pillEl.innerHTML = '<span class="track-pill-dot">' + (o.status === "ready" ? icon("Check", 13) : o.status === "preparing" ? icon("ChefHat", 13) : icon("Hourglass", 13)) + "</span>" +
+      "<span><strong>" + esc(tr("pill", o.number)) + "</strong>" + esc(tr(o.status)) + "</span>";
+  }
+
+  /* Little centred pop-up above everything (keep the app open / order ready) */
+  function popup(html, onClose) {
+    var wrap = document.createElement("div");
+    wrap.className = "lpg-popup-backdrop";
+    wrap.innerHTML = '<div class="lpg-popup" role="dialog" aria-modal="true">' + html + "</div>";
+    function close() { wrap.remove(); document.removeEventListener("keydown", onKey, true); if (onClose) onClose(); }
+    function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
+    document.addEventListener("keydown", onKey, true);
+    wrap.addEventListener("click", function (e) {
+      if (e.target === wrap || e.target.closest("[data-popup-close]")) close();
+      if (e.target.closest("[data-notif]")) askNotifications(wrap);
+    });
+    $(".app").appendChild(wrap);
+    var first = $("button", wrap);
+    if (first) first.focus();
+    return close;
+  }
+
+  function showKeepOpen() {
+    var notif = "Notification" in window && Notification.permission === "default";
+    popup('<span class="lpg-popup-icon">' + icon("Smartphone", 26) + "</span>" +
+      "<h3>" + esc(tr("keepTitle")) + "</h3><p>" + esc(tr("keepText")) + "</p>" +
+      '<div class="lpg-popup-actions">' +
+      (notif ? '<button type="button" class="btn btn-primary" data-notif>' + icon("Bell", 17, { hidden: true }) + esc(tr("notifBtn")) + "</button>" : "") +
+      '<button type="button" class="btn ' + (notif ? "btn-ghost" : "btn-primary") + '" data-popup-close>' + esc(tr("ok")) + "</button></div>" +
+      '<p class="lpg-popup-note" hidden></p>');
+  }
+
+  var readyShown = {};
+  function showReady(o) {
+    if (readyShown[o.topic]) return;
+    readyShown[o.topic] = true;
+    popup('<span class="lpg-popup-icon is-ready">🎉</span>' +
+      "<h3>" + esc(tr("readyTitle")) + "</h3><p>" + esc(tr("readyText", o.number)) + "</p>" +
+      '<div class="lpg-popup-actions"><button type="button" class="btn btn-primary" data-popup-close>' + esc(tr("readyBtn")) + "</button></div>",
+      function () { forgetOrder(o.topic); if (state.overlay === "reserve" && reserve && reserve.sent) rerenderReserveMain(); });
+  }
+
+  function askNotifications(scope) {
+    if (!("Notification" in window)) return;
+    Notification.requestPermission().then(function (p) {
+      var note = $(".lpg-popup-note", scope);
+      if (note) { note.hidden = false; note.textContent = p === "granted" ? "✓ " + tr("notifOn") : tr("notifBlocked"); }
+      $$("[data-notif]", scope).forEach(function (b) { b.remove(); });
+      var ok = $("[data-popup-close]", scope);
+      if (ok) { ok.className = "btn btn-primary"; ok.focus(); }
+      renderTrackUI();
+    });
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest(".track-box [data-notif]")) askNotifications(document);
+  });
+
+  function showNotification(title, body) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    var opts = { body: body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "lpg-order", renotify: true, vibrate: [200, 100, 200] };
+    var viaWorker = function () {
+      return navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(function (reg) { if (reg) return reg.showNotification(title, opts); throw new Error("no worker"); });
+    };
+    (viaWorker() || Promise.reject()).catch(function () { try { new Notification(title, opts); } catch (e) {} });
+  }
+
+  // Sound (made by the browser, no file) and vibration
+  var audioCtx = null;
+  function unlockAudio() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
+  function chime(big) {
+    if (!audioCtx) unlockAudio();
+    if (!audioCtx) return;
+    var notes = big ? [784, 988, 1175, 1568] : [880, 1175];
+    notes.forEach(function (f, i) {
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + i * 0.16;
+      o.type = "sine";
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t0);
+      o.stop(t0 + 0.55);
+    });
+  }
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  // Keeps the screen on while an order is being prepared (phones that allow it)
+  var wakeLock = null;
+  function requestWake() {
+    if (wakeLock || document.hidden || !navigator.wakeLock || !tracked.some(function (o) { return o.status !== "ready"; })) return;
+    navigator.wakeLock.request("screen").then(function (l) {
+      wakeLock = l;
+      l.addEventListener("release", function () { wakeLock = null; });
+    }).catch(function () {});
+  }
+  function releaseWake() { if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; } }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    tracked.forEach(function (o) { listen(o); pollOrder(o); });
+    requestWake();
+  });
+
+  /* ---------- Installable app ---------- */
+
+  var INSTALL_KEY = "lpg-install-later";
+  var installEvent = null;
+  var installEl = null;
+  function isStandalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+  function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    installEvent = e;
+    scheduleInstall();
+  });
+  window.addEventListener("appinstalled", function () { hideInstall(); try { localStorage.setItem(INSTALL_KEY, String(Date.now() + 3650 * 864e5)); } catch (e) {} });
+
+  var installTimer = null;
+  function scheduleInstall() {
+    if (installTimer || installEl || isStandalone()) return;
+    var later = 0;
+    try { later = +localStorage.getItem(INSTALL_KEY) || 0; } catch (e) {}
+    if (Date.now() < later) return;
+    if (!installEvent && !isIOS()) return;
+    installTimer = setTimeout(function tryShow() {
+      if (state.overlay || state.lightbox !== null || state.mobileMenu || $(".lpg-popup-backdrop")) { installTimer = setTimeout(tryShow, 3000); return; }
+      showInstall();
+    }, 4000);
+  }
+
+  function showInstall() {
+    var T = t().install;
+    var ios = !installEvent && isIOS();
+    installEl = document.createElement("div");
+    installEl.className = "install-card";
+    installEl.setAttribute("role", "dialog");
+    installEl.setAttribute("aria-label", T.title);
+    installEl.innerHTML = '<img src="icons/icon-192.png" alt="" width="52" height="52">' +
+      '<div class="install-copy"><strong>' + esc(T.title) + "</strong><p>" + esc(T.text) + "</p>" +
+      (ios ? '<p class="install-ios">' + esc(T.ios).replace("{share}", '<span class="install-share">' + icon("Share", 14) + "</span>") + "</p>" : "") +
+      '<div class="install-actions">' +
+      (ios ? '<button type="button" class="btn btn-primary btn-sm" data-install-later>' + esc(T.iosOk) + "</button>"
+        : '<button type="button" class="btn btn-primary btn-sm" data-install>' + icon("Smartphone", 15, { hidden: true }) + esc(T.btn) + "</button>" +
+          '<button type="button" class="btn btn-ghost btn-sm" data-install-later>' + esc(T.later) + "</button>") +
+      "</div></div>" +
+      '<button type="button" class="install-close" aria-label="' + esc(T.later) + '" data-install-later>' + icon("X", 16) + "</button>";
+    installEl.addEventListener("click", function (e) {
+      if (e.target.closest("[data-install]") && installEvent) {
+        installEvent.prompt();
+        installEvent.userChoice.then(function () { installEvent = null; hideInstall(); });
+        return;
+      }
+      if (e.target.closest("[data-install-later]")) {
+        try { localStorage.setItem(INSTALL_KEY, String(Date.now() + 7 * 864e5)); } catch (er) {}
+        hideInstall();
+      }
+    });
+    $(".app").appendChild(installEl);
+  }
+  function hideInstall() { if (installEl) { installEl.remove(); installEl = null; } }
 
   /* ---------- Menu ("La carte") ---------- */
 
@@ -1397,4 +1713,9 @@
   onScroll();
   loadConfig();
   updateCartBadges();
+  startTracking();
+  if (isIOS()) scheduleInstall();
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
 })();

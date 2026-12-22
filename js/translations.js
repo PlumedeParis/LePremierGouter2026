@@ -1217,6 +1217,32 @@ window.LPG_I18N = {
         "add": "Ajouter",
         "removeOne": "Retirer un",
         "clear": "Tout retirer"
+      },
+      "track": {
+        "received": "Reçue",
+        "preparing": "En préparation",
+        "ready": "Prête !",
+        "statusTitle": "Suivi de la commande",
+        "waiting": "Gardez cette page ouverte : on vous prévient ici dès que c’est prêt.",
+        "keepTitle": "Gardez l’appli ouverte",
+        "keepText": "On vous prévient ici dès que votre commande est prête : un son, une vibration et une notification. Laissez simplement la page ouverte.",
+        "notifBtn": "Activer les notifications",
+        "notifOn": "Notifications activées",
+        "notifBlocked": "Les notifications sont bloquées dans les réglages du téléphone. Le son et l’écran vous préviendront quand même.",
+        "ok": "D’accord",
+        "preparingNotif": "Votre commande est en préparation 👩‍🍳",
+        "readyTitle": "Votre commande est prête !",
+        "readyText": "Commande n° {n} — venez la chercher, bon goûter !",
+        "readyBtn": "Super, merci !",
+        "pill": "Commande n° {n}"
+      },
+      "install": {
+        "title": "Installez l’application",
+        "text": "Nous vous conseillons d’installer l’application pour un meilleur service : elle s’ouvre en un tap et vous prévient quand votre commande est prête.",
+        "btn": "Installer",
+        "later": "Plus tard",
+        "ios": "Sur iPhone : touchez {share} Partager en bas de l’écran, puis « Sur l’écran d’accueil ».",
+        "iosOk": "Compris"
       }
     },
     "en": {
@@ -1624,6 +1650,32 @@ window.LPG_I18N = {
         "add": "Add",
         "removeOne": "Remove one",
         "clear": "Clear all"
+      },
+      "track": {
+        "received": "Received",
+        "preparing": "Being prepared",
+        "ready": "Ready!",
+        "statusTitle": "Order tracking",
+        "waiting": "Keep this page open: we will let you know here as soon as it is ready.",
+        "keepTitle": "Keep the app open",
+        "keepText": "We will let you know right here as soon as your order is ready: a sound, a vibration and a notification. Just leave the page open.",
+        "notifBtn": "Turn on notifications",
+        "notifOn": "Notifications are on",
+        "notifBlocked": "Notifications are blocked in your phone settings. The sound and the screen will still let you know.",
+        "ok": "OK",
+        "preparingNotif": "Your order is being prepared 👩‍🍳",
+        "readyTitle": "Your order is ready!",
+        "readyText": "Order no. {n} — come and get it, enjoy!",
+        "readyBtn": "Great, thanks!",
+        "pill": "Order no. {n}"
+      },
+      "install": {
+        "title": "Install the app",
+        "text": "We recommend installing the app for a better service: it opens in one tap and lets you know when your order is ready.",
+        "btn": "Install",
+        "later": "Later",
+        "ios": "On iPhone: tap {share} Share at the bottom of the screen, then “Add to Home Screen”.",
+        "iosOk": "Got it"
       }
     },
     "pl": {
@@ -2031,6 +2083,32 @@ window.LPG_I18N = {
         "add": "Dodaj",
         "removeOne": "Usuń jeden",
         "clear": "Usuń wszystko"
+      },
+      "track": {
+        "received": "Przyjęte",
+        "preparing": "W przygotowaniu",
+        "ready": "Gotowe!",
+        "statusTitle": "Status zamówienia",
+        "waiting": "Nie zamykaj tej strony: damy Ci znać tutaj, gdy tylko będzie gotowe.",
+        "keepTitle": "Nie zamykaj aplikacji",
+        "keepText": "Damy Ci znać tutaj, gdy tylko zamówienie będzie gotowe: dźwięk, wibracja i powiadomienie. Po prostu zostaw stronę otwartą.",
+        "notifBtn": "Włącz powiadomienia",
+        "notifOn": "Powiadomienia włączone",
+        "notifBlocked": "Powiadomienia są zablokowane w ustawieniach telefonu. Dźwięk i ekran i tak dadzą Ci znać.",
+        "ok": "OK",
+        "preparingNotif": "Twoje zamówienie jest w przygotowaniu 👩‍🍳",
+        "readyTitle": "Twoje zamówienie jest gotowe!",
+        "readyText": "Zamówienie nr {n} — zapraszamy po odbiór, smacznego!",
+        "readyBtn": "Super, dziękuję!",
+        "pill": "Zamówienie nr {n}"
+      },
+      "install": {
+        "title": "Zainstaluj aplikację",
+        "text": "Polecamy zainstalować aplikację, by korzystać wygodniej: otwiera się jednym dotknięciem i daje znać, gdy zamówienie jest gotowe.",
+        "btn": "Zainstaluj",
+        "later": "Później",
+        "ios": "Na iPhonie: dotknij {share} Udostępnij na dole ekranu, a potem „Do ekranu początkowego”.",
+        "iosOk": "Rozumiem"
       }
     }
   },

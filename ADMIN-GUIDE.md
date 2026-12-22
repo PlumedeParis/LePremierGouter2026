@@ -20,3 +20,17 @@ Click **Envoyer un e-mail de test** to check that each address gets the orders.
 **To put the website back like at the start:** Admin panel, then **Réglages**, then **Réinitialiser le site**.
 
 Website: https://plumedeparis.github.io/LePremierGouter2026/
+
+## Commande prête 🔔
+
+1. Une commande arrive par e-mail. Dedans, ouvrez le lien **« 👉 En préparation / Prête »**.
+2. Touchez **👩‍🍳 En préparation** quand vous commencez, puis **✅ Marquer prête** quand c’est prêt.
+3. Le client voit le changement tout de suite sur son téléphone, avec un son, une vibration et une notification. Il faut que le site ou l’appli soit ouvert chez lui.
+
+Pas de compte ni de clé : ça passe par ntfy.sh, gratuit. Chaque commande a son propre lien secret.
+
+## L’application
+
+Le site s’installe comme une appli. Un petit encadré « Installez l’application » le propose aux visiteurs.
+- **Android et ordinateur :** bouton **Installer**.
+- **iPhone :** Partager ⬆️, puis **Sur l’écran d’accueil**.
