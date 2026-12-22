@@ -4522,9 +4522,6 @@ html.reduce-motion .map-pulse {
   line-height: 1.25;
   color: var(--navy);
 }
-.field > .time-chips .chip {
-  height: 40px;
-}
 .receipt {
   width: 100%;
   max-width: 440px;
@@ -4645,8 +4642,7 @@ button,
     width: 34px;
     height: 34px;
   }
-  .field > .order-tabs .chip,
-  .field > .time-chips .chip {
+  .field > .order-tabs .chip {
     height: 40px;
   }
   .order-clear {
@@ -4666,17 +4662,6 @@ button,
   .menu-foot:has(.menu-order) > svg,
   .menu-foot:has(.menu-order) > span {
     display: none;
-  }
-  .field > .time-chips {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .field > .time-chips .chip {
-    justify-content: center;
-    padding: 0 4px;
-  }
-  .field > .time-chips .chip:first-child {
-    grid-column: 1 / -1;
   }
   .menu-foot .menu-order {
     width: 100%;

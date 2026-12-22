@@ -487,8 +487,8 @@ window.LPG_I18N = {
       "pl": "Złóż zamówienie"
     },
     "t85": {
-      "en": "Add your treats, say when, and it goes straight to the house.",
-      "pl": "Dodaj słodkości, wybierz porę i gotowe — zamówienie trafia prosto do domu."
+      "en": "Add your treats, send, and come and get them at the bar.",
+      "pl": "Dodaj słodkości, wyślij i odbierz je przy barze."
     },
     "t86": {
       "en": "Enjoy — it’s on us",
@@ -639,8 +639,8 @@ window.LPG_I18N = {
       "pl": "Jak złożyć zamówienie?"
     },
     "t118": {
-      "en": "Click “Order”, add your treats and drinks, choose the day and time, then send. The house receives your order straight away and you see the confirmation on screen.",
-      "pl": "Kliknij „Zamów”, dodaj słodkości i napoje, wybierz dzień i godzinę, a potem wyślij. Dom od razu dostaje zamówienie, a Ty widzisz potwierdzenie na ekranie."
+      "en": "Click “Order”, add your treats and drinks, enter your first name, then send. The house receives your order straight away and you can come and get it at the bar.",
+      "pl": "Kliknij „Zamów”, dodaj słodkości i napoje, wpisz swoje imię, a potem wyślij. Dom od razu dostaje zamówienie, a Ty możesz je odebrać przy barze."
     },
     "t119": {
       "en": "When are you open?",
@@ -1185,12 +1185,6 @@ window.LPG_I18N = {
         "orderLabel": "Une précision ?",
         "orderPlaceholder": "Sans glaçons, une bougie pour l’anniversaire…",
         "peopleLabel": "Nombre de personnes",
-        "whenLabel": "Quand ?",
-        "when": [
-          "Aujourd’hui",
-          "Demain",
-          "Ce week-end"
-        ],
         "nameLabel": "Prénom",
         "namePlaceholder": "Camille",
         "emailLabel": "E-mail",
@@ -1208,8 +1202,6 @@ window.LPG_I18N = {
         "cartLabel": "Votre commande",
         "cartHint": "Touchez + pour ajouter une douceur.",
         "cartEmpty": "Rien pour l’instant : choisissez dans la carte ci-dessous.",
-        "timeLabel": "Heure",
-        "asap": "Dès que possible",
         "errorEmpty": "Ajoutez au moins une douceur, ou écrivez ce que vous voulez.",
         "errorName": "Indiquez votre prénom pour qu’on sache à qui servir la commande.",
         "orderNumber": "Commande n°",
@@ -1608,12 +1600,6 @@ window.LPG_I18N = {
         "orderLabel": "Anything to add?",
         "orderPlaceholder": "No ice, a candle for a birthday…",
         "peopleLabel": "Number of guests",
-        "whenLabel": "When?",
-        "when": [
-          "Today",
-          "Tomorrow",
-          "This weekend"
-        ],
         "nameLabel": "First name",
         "namePlaceholder": "Camille",
         "emailLabel": "Email",
@@ -1631,8 +1617,6 @@ window.LPG_I18N = {
         "cartLabel": "Your order",
         "cartHint": "Tap + to add a treat.",
         "cartEmpty": "Nothing yet: pick from the menu below.",
-        "timeLabel": "Time",
-        "asap": "As soon as possible",
         "errorEmpty": "Add at least one treat, or write what you would like.",
         "errorName": "Please add your first name so we know who the order is for.",
         "orderNumber": "Order no.",
@@ -2031,12 +2015,6 @@ window.LPG_I18N = {
         "orderLabel": "Coś jeszcze?",
         "orderPlaceholder": "Bez lodu, świeczka na urodziny…",
         "peopleLabel": "Liczba osób",
-        "whenLabel": "Kiedy?",
-        "when": [
-          "Dzisiaj",
-          "Jutro",
-          "W weekend"
-        ],
         "nameLabel": "Imię",
         "namePlaceholder": "Kasia",
         "emailLabel": "E-mail",
@@ -2054,8 +2032,6 @@ window.LPG_I18N = {
         "cartLabel": "Twoje zamówienie",
         "cartHint": "Dotknij +, aby dodać coś słodkiego.",
         "cartEmpty": "Na razie nic: wybierz z karty poniżej.",
-        "timeLabel": "Godzina",
-        "asap": "Jak najszybciej",
         "errorEmpty": "Dodaj przynajmniej jedną słodkość albo napisz, czego chcesz.",
         "errorName": "Podaj swoje imię, żebyśmy wiedzieli, dla kogo jest zamówienie.",
         "orderNumber": "Zamówienie nr",

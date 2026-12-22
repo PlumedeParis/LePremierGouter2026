@@ -470,7 +470,6 @@
    */
   var CART_KEY = "lpg-cart";
   var CUSTOMER_KEY = "lpg-customer";
-  var TIME_SLOTS = ["14:00", "15:00", "16:00", "17:00", "18:00"];
   var cart = {};
   try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || {}; } catch (e) { cart = {}; }
 
@@ -532,7 +531,7 @@
   function newReserveState() {
     var who = {};
     try { who = JSON.parse(localStorage.getItem(CUSTOMER_KEY)) || {}; } catch (e) {}
-    return { cat: 0, guests: 2, when: 0, time: 0, name: who.name || "", email: who.email || "", order: "", error: "" };
+    return { cat: 0, guests: 2, name: who.name || "", email: who.email || "", order: "", error: "" };
   }
 
   function openOverlay(name) {
@@ -850,26 +849,17 @@
     var T = t();
     var r = reserve;
     var opt = " <em>" + esc(T.reserve.optionalLabel) + "</em>";
-    var slots = [T.reserve.asap].concat(TIME_SLOTS);
     return eyebrow(T.reserve.eyebrow, "reserve-eyebrow") +
       '<h2 id="reserve-title" class="reserve-title">' + esc(T.reserve.title) + "</h2>" +
       '<div class="reserve-notice" role="note"><span>' + icon("Info", 17) + "</span><p>" + esc(T.reserve.notice) + "</p></div>" +
       '<form class="reserve-form" novalidate>' +
       '<div class="order-cart">' + reserveCartHTML(T) + "</div>" +
-      '<div class="field-row"><div class="field"><span class="field-label" id="guests-label">' + esc(T.reserve.peopleLabel) + "</span>" +
+      '<div class="field"><span class="field-label" id="guests-label">' + esc(T.reserve.peopleLabel) + "</span>" +
       '<div class="stepper" role="group" aria-labelledby="guests-label">' +
       '<button type="button" data-step="-1" aria-label="' + esc(T.reserve.decrease) + '"' + (r.guests <= 1 ? " disabled" : "") + ">" + icon("Minus", 16) + "</button>" +
       '<output aria-live="polite">' + esc(guestsLabel(r.guests, state.lang)) + "</output>" +
       '<button type="button" data-step="1" aria-label="' + esc(T.reserve.increase) + '"' + (r.guests >= 8 ? " disabled" : "") + ">" + icon("Plus", 16) + "</button>" +
       "</div></div>" +
-      '<div class="field"><span class="field-label">' + esc(T.reserve.whenLabel) + '</span><div class="chips">' +
-      T.reserve.when.map(function (w, i) {
-        return '<button type="button" class="chip' + (r.when === i ? " is-active" : "") + '" aria-pressed="' + (r.when === i) + '" data-when="' + i + '">' + esc(w) + "</button>";
-      }).join("") + "</div></div></div>" +
-      '<div class="field"><span class="field-label">' + esc(T.reserve.timeLabel) + '</span><div class="chips time-chips">' +
-      slots.map(function (w, i) {
-        return '<button type="button" class="chip' + (r.time === i ? " is-active" : "") + '" aria-pressed="' + (r.time === i) + '" data-time="' + i + '">' + esc(w) + "</button>";
-      }).join("") + "</div></div>" +
       '<label class="field"><span class="field-label">' + esc(T.reserve.orderLabel) + opt + "</span>" +
       '<textarea name="order" placeholder="' + esc(T.reserve.orderPlaceholder) + '" rows="2">' + esc(r.order) + "</textarea></label>" +
       '<div class="field-row"><label class="field"><span class="field-label">' + esc(T.reserve.nameLabel) + "</span>" +
@@ -915,7 +905,6 @@
       ["Articles", d.items || "—"],
       ["Précisions", clip(d.order, 1000) || "—"],
       ["Personnes", clip(d.guests) || "—"],
-      ["Quand", clip(d.when) || "—"],
       ["Prénom", clip(d.name) || "—"],
       ["E-mail", clip(d.email) || "—"],
       ["Langue", clip(d.lang, 8)],
@@ -1019,7 +1008,6 @@
         if (f) f.focus();
         return;
       }
-      var frSlots = [I18N.ui.fr.reserve.asap].concat(TIME_SLOTS);
       var number = newOrderNumber();
       var order = {
         number: number,
@@ -1027,7 +1015,6 @@
         hasDrinks: !lines.length || lines.some(function (l) { return l.cat !== "croquer"; }),
         order: reserve.order,
         guests: guestsLabel(reserve.guests, "fr"),
-        when: I18N.ui.fr.reserve.when[reserve.when] + " · " + frSlots[reserve.time],
         name: reserve.name.trim(),
         email: reserve.email.trim(),
         lang: state.lang,
@@ -1068,16 +1055,6 @@
         reserve.cat = +b.getAttribute("data-cat");
         refreshCart();
         $('.order-tabs [data-cat="' + reserve.cat + '"]', overlayEl).focus();
-        return;
-      }
-      if ((b = e.target.closest("[data-when]"))) {
-        reserve.when = +b.getAttribute("data-when");
-        rerenderReserveMain('[data-when="' + reserve.when + '"]');
-        return;
-      }
-      if ((b = e.target.closest("[data-time]"))) {
-        reserve.time = +b.getAttribute("data-time");
-        rerenderReserveMain('[data-time="' + reserve.time + '"]');
         return;
       }
       if ((b = e.target.closest("[data-step]"))) {
