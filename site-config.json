@@ -44,7 +44,7 @@
         "pl": "Pomarańcze"
       },
       {
-        "fr": "Glace à la pommo",
+        "fr": "Glace à la pomme",
         "age": false,
         "en": "Apple Ice cream",
         "pl": "Indisponible dans cette mangue"
@@ -72,6 +72,18 @@
         "age": false,
         "en": "Dry sausage",
         "pl": "Kiełbasa"
+      },
+      {
+        "fr": "Chocolat pour café 70%",
+        "age": false,
+        "en": "Chocolate for coffee 70%",
+        "pl": "Non disponible dans cette langue"
+      },
+      {
+        "fr": "Chocolat Lindt noisettes",
+        "age": false,
+        "en": "Lindt chocolate peanuts",
+        "pl": "Indisponible dans cette langue"
       }
     ]
   },
